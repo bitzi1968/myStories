@@ -98,6 +98,7 @@ audio{width:100%}
 .hero{padding:30px 0 0;text-align:center}
 .who{display:block;width:fit-content;background:var(--soft);color:var(--accent);font-weight:700;font-size:15px;padding:4px 12px;border-radius:14px;margin:0 0 10px}
 .by{color:var(--accent);font-weight:700}
+.by.miss{color:var(--mute);font-weight:600}
 </style>
 </head>
 <body>
@@ -159,6 +160,12 @@ const put = async (store, v) => {const d = await db(); return new Promise((res, 
 const del = async (store, id) => {const d = await db(); return new Promise((res, rej) => {const t = d.transaction(store, "readwrite"); t.objectStore(store).delete(id); t.oncomplete = res; t.onerror = () => rej(t.error)})};
 const byOrder = (a, b) => a.order - b.order;
 
+async function backfillNames(){ // eigene Aufnahmen ohne Namen bekommen den eigenen Vornamen
+ const n = ls.get("name", ""); if (!n) return;
+ const own = new Set((await all("collections")).filter(c => c.kind === "own").map(c => c.id));
+ const chs = new Set((await all("chapters")).filter(c => own.has(c.collectionId)).map(c => c.id));
+ for (const st of await all("stories")) if (!st.by && chs.has(st.chapterId)) await put("stories", {...st, by:n});
+}
 async function migrate(){ // Kapitel aus der ersten Version bekommen eine Sammlung
  const orphans = (await all("chapters")).filter(c => !c.collectionId);
  if (!orphans.length) return;
@@ -339,7 +346,7 @@ function AskName(prefill = ""){
  <label class="k" for="nm">Vorname</label>
  <input type="text" id="nm" value="${esc(prefill)}" placeholder="Dein Vorname" autocomplete="given-name" enterkeyhint="done">
  <div class="sp"></div><button class="btn wide" id="ok">Weiter</button>`;
- const go = () => {const n = clean($("#nm").value); if (!n){$("#nm").focus(); return} ls.set("name", n); Tell()};
+ const go = () => {const n = clean($("#nm").value); if (!n){$("#nm").focus(); return} ls.set("name", n); backfillNames().then(Tell)};
  $("#ok").onclick = go; $("#nm").onkeydown = e => {if (e.key === "Enter") go()}; if (!prefill) $("#nm").focus();
 }
 
@@ -491,7 +498,7 @@ async function ListenAll(){
  <h1>Geschichten hören</h1>
  ${list.length ? `<div class="list">${list.map(c => {
    const ids = new Set(chs.filter(x => x.collectionId === c.id).map(x => x.id)), l = sts.filter(s => ids.has(s.chapterId)), d = l.reduce((a, s) => a + (s.duration || 0), 0);
-   return `<a class="row" href="#hoeren/${c.id}"><div><div class="t">${esc(c.title)}</div><div class="s">${(() => {const n = [...new Set(l.map(s => s.by).filter(Boolean))]; return n.length ? "Von " + esc(n.join(", ")) + " · " : ""})()}${plural(l.length, "Aufnahme", "Aufnahmen")}${d ? " · " + fmtMin(d) : ""}</div></div><span class="go">›</span></a>`}).join("")}</div>`
+   return `<a class="row" href="#hoeren/${c.id}"><div><div class="t">${esc(c.title)}</div><div class="s">${(() => {const n = [...new Set(l.map(s => s.by || (c.kind === "own" ? ls.get("name", "") : "")).filter(Boolean))]; return n.length ? "Von " + esc(n.join(", ")) + " · " : ""})()}${plural(l.length, "Aufnahme", "Aufnahmen")}${d ? " · " + fmtMin(d) : ""}</div></div><span class="go">›</span></a>`}).join("")}</div>`
   : `<p class="lead">Noch nichts da. Wenn dir jemand Aufnahmen geschickt hat, speichere die Dateien aus WhatsApp oder Mail und wähl sie hier aus. Sie landen automatisch in der richtigen Geschichte und im richtigen Kapitel.</p>`}
  <div class="sp"></div>
  <label class="btn ${list.length ? "ghost" : ""} wide filebtn">Aufnahmen übernehmen<input type="file" id="imp" accept="audio/*,.m4a,.webm,.ogg,.mp3,.wav,.opus" multiple></label>
@@ -504,17 +511,18 @@ async function Listen(id){
  const co = cos.find(c => c.id === id); if (!co) return ListenAll();
  const chs = chs0.filter(c => c.collectionId === id).sort(byOrder);
  const mine = sts.filter(s => chs.some(c => c.id === s.chapterId));
+ const nameOf = s => s.by || (co.kind === "own" ? ls.get("name", "") : "");
  const admin = !isGuest(); // Verwalter: wer die App selbst eingerichtet hat, nicht über eine Einladung
  $("#app").innerHTML = `${back("#hoeren", "Alle Geschichten")}
- ${who([...new Set(mine.map(s => s.by).filter(Boolean))].join(", "))}
+ ${who([...new Set(mine.map(nameOf).filter(Boolean))].join(", ") || (mine.length ? "unbekannt (Name unter „Mehr“ ergänzen)" : ""))}
  <h1>${esc(co.title)}</h1>
  ${chs.length > 1 ? `<div class="chips" id="jump">${chs.map((c, i) => `<button class="chip" data-j="${c.id}">${i + 1}. ${esc(c.title)}</button>`).join("")}</div>` : ""}
  ${chs.map((c, i) => {const l = mine.filter(s => s.chapterId === c.id).sort((a, b) => a.created - b.created);
   return `<div class="sp"></div><h2 id="k-${c.id}">${i + 1}. ${esc(c.title)}</h2>${l.length ? l.map(s => `<div class="rec" data-id="${s.id}">
    <button class="play" data-play="${s.id}" aria-label="Abspielen: ${esc(s.title)}">${ICON.play}</button>
-   <div class="grow"><div class="t">${s.by ? `<span class="by">von ${esc(s.by)}:</span> ` : ""}${esc(s.title)}</div><div class="s">${fmtDate(s.created)}${s.duration ? " · " + fmtDur(s.duration) : ""}</div><div class="bar"><i></i></div></div>
+   <div class="grow"><div class="t"><span class="by ${nameOf(s) ? "" : "miss"}">von ${esc(nameOf(s) || "?")}:</span> ${esc(s.title)}</div><div class="s">${fmtDate(s.created)}${s.duration ? " · " + fmtDur(s.duration) : ""}</div><div class="bar"><i></i></div></div>
    <button class="mini" data-edit="${s.id}">Mehr</button></div>
-   <div class="edit hidden" id="e-${s.id}">${admin ? `<input type="text" value="${esc(s.title)}" aria-label="Titel"><select aria-label="Kapitel">${chs.map(o => `<option value="${o.id}" ${o.id === c.id ? "selected" : ""}>${esc(o.title)}</option>`).join("")}</select>` : ""}
+   <div class="edit hidden" id="e-${s.id}">${admin ? `<label class="k" style="margin:0">Titel</label><input type="text" value="${esc(s.title)}" aria-label="Titel"><label class="k" style="margin:6px 0 0">Erzählt von</label><input type="text" value="${esc(nameOf(s))}" data-by placeholder="Vorname" aria-label="Erzählt von"><select aria-label="Kapitel">${chs.map(o => `<option value="${o.id}" ${o.id === c.id ? "selected" : ""}>${esc(o.title)}</option>`).join("")}</select>` : ""}
    <div style="display:flex;gap:8px;flex-wrap:wrap">${admin ? `<button class="btn small" data-save="${s.id}">Speichern</button>` : ""}<button class="btn small ghost" data-dl="${s.id}">Herunterladen</button>${admin || co.kind === "own" ? `<button class="btn small ghost" data-del="${s.id}">Löschen</button>` : ""}</div></div>`).join("") : `<p class="hint">Noch leer.</p>`}`}).join("")}`;
  wirePlayer($("#app"), mine);
  $("#app").onclick = async e => {
@@ -522,14 +530,14 @@ async function Listen(id){
   const t = e.target.closest("[data-edit],[data-save],[data-del],[data-dl]"); if (!t) return;
   if (t.dataset.dl){const s = mine.find(x => x.id === t.dataset.dl), ch = chs.find(x => x.id === s.chapterId); await sendFiles([new File([s.blob], fileName(s, ch, co), {type:s.type})], true); return}
   if (t.dataset.edit) $("#e-" + t.dataset.edit).classList.toggle("hidden");
-  if (t.dataset.save){const s = mine.find(x => x.id === t.dataset.save), box = $("#e-" + s.id); s.title = clean(box.querySelector("input").value) || s.title; s.chapterId = box.querySelector("select").value; await put("stories", s); Listen(id)}
+  if (t.dataset.save){const s = mine.find(x => x.id === t.dataset.save), box = $("#e-" + s.id); s.title = clean(box.querySelector("input").value) || s.title; s.by = clean(box.querySelector("[data-by]").value); s.chapterId = box.querySelector("select").value; await put("stories", s); Listen(id)}
   if (t.dataset.del){if (t.dataset.sure){await del("stories", t.dataset.del); Listen(id)} else {t.dataset.sure = 1; t.textContent = "Wirklich löschen?"}}
  };
 }
 
 /* ---------- Start ---------- */
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-db().then(migrate).then(route).catch(() => {$("#app").innerHTML = `<p class="lead" style="margin-top:30px">Dieser Browser erlaubt keine Speicherung. Bitte in Safari oder Chrome öffnen, nicht im privaten Modus.</p>`});
+db().then(migrate).then(backfillNames).then(route).catch(() => {$("#app").innerHTML = `<p class="lead" style="margin-top:30px">Dieser Browser erlaubt keine Speicherung. Bitte in Safari oder Chrome öffnen, nicht im privaten Modus.</p>`});
 }
 </script>
 </body>
