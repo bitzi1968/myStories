@@ -32,14 +32,18 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--accent)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.page{max-width:620px;margin:0 auto;padding:0 22px 70px}
-.top{padding:22px 0 8px}
-.brand{font-weight:800;font-size:24px;letter-spacing:-.02em;color:var(--accent);text-decoration:none}
+.page{max-width:620px;margin:0 auto;padding:0 22px 40px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column}
+main.home .tiles{flex:1;grid-auto-rows:minmax(0,1fr);max-height:640px;margin-bottom:10px}
+main.home .tile{height:100%}
+.top{padding:30px 0 6px;text-align:center}
+.brand{display:inline-block;font-weight:800;font-size:44px;line-height:1.1;letter-spacing:-.03em;color:var(--accent);text-decoration:none}
+.tag{display:block;margin-top:4px;color:var(--mute);font-size:15px;letter-spacing:.01em}
 .brand i{font-style:normal;color:#e0a37a}
 .back{display:inline-block;margin:6px 0 18px;padding:8px 0;color:var(--mute);text-decoration:none;font-weight:600}
 .lead{color:var(--mute);margin-top:10px}
 .sp{height:30px}.sp2{height:18px}
-.tiles{display:grid;gap:14px;margin-top:30px}
+.tiles{display:grid;gap:16px;margin-top:26px}
 .tile{display:flex;align-items:center;gap:18px;width:100%;text-align:left;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 22px}
 .tile .ic{width:54px;height:54px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
 .tile .ic svg{width:26px;height:26px}
@@ -91,12 +95,12 @@ audio{width:100%}
 .filebtn{position:relative;overflow:hidden}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .center{text-align:center}
-.hero{padding:34px 0 10px}
+.hero{padding:30px 0 0;text-align:center}
 </style>
 </head>
 <body>
 <div class="page">
- <div class="top"><a class="brand" href="#">yourstory<i>.</i></a></div>
+ <div class="top"><a class="brand" href="#">yourstory<i>.</i></a><span class="tag">bewahre deine Geschichten</span></div>
  <main id="app"></main>
 </div>
 <div class="toast hidden" id="toast" role="status"></div>
@@ -244,7 +248,7 @@ async function route(){
  if (rec) return;
  stopAudio();
  const [a, b, c] = parts();
- const app = $("#app"); app.onclick = null;
+ const app = $("#app"); app.onclick = null; app.classList.toggle("home", !a || !["einladung","einladen","erzaehlen","hoeren"].includes(a));
  if (!a) return Home();
  if (a === "einladung") return Invitation();
  if (a === "einladen") return Invite();
@@ -262,7 +266,7 @@ function Home(){
  const guest = isGuest();
  $("#app").innerHTML = `
  <div class="hero"><h1>${guest ? "Schön, dass du da bist." : "Was möchtest du machen?"}</h1></div>
- <div class="tiles">
+ <div class="tiles"${guest ? ' style="flex:none;height:230px"' : ""}>
   <a class="tile" href="#erzaehlen"><div class="ic">${ICON.mic}</div><div><b>Geschichten erzählen</b><span>Sprich deine Erinnerungen ins Handy, Kapitel für Kapitel.</span></div></a>
   ${guest ? "" : `
   <a class="tile" href="#hoeren"><div class="ic">${ICON.ear}</div><div><b>Geschichten hören</b><span>Hör dir an, was erzählt wurde.</span></div></a>
