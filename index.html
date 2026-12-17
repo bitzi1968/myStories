@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stories</title>
-<meta name="claude:search" content="Stories ist eine einfache Web-App, um Familiengeschichten als Sprachaufnahmen festzuhalten. Angehörige öffnen einen Link, wählen ein Kapitel, nehmen am Handy eine Geschichte auf und schicken sie per Teilen-Knopf zurück. Die Sammlung ordnet die Aufnahmen in Kapitel, wie ein gesprochenes Erinnerungsbuch oder Familien-Podcast. Bordeauxrote Farbe, große Knöpfe.">
+<title>yourstory</title>
 <meta name="theme-color" content="#7a1f33">
-<meta name="apple-mobile-web-app-title" content="Stories">
+<meta name="apple-mobile-web-app-title" content="yourstory">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -14,140 +13,120 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lora:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
- --wine:#7a1f33;--wine2:#5e1426;
- --bg:light-dark(#fbf7f5,#1a1013);--card:light-dark(#ffffff,#2a1a1f);
- --ink:light-dark(#2a1218,#f6ebee);--mute:light-dark(#7a6268,#c3a9b0);
- --line:light-dark(#eadfe2,#41282f);--soft:light-dark(#f5e6ea,#3a2229);
- --dot:#f4c7a1;--accent:light-dark(#7a1f33,#f4a3b4)}
+ --wine:#7a1f33;
+ --bg:light-dark(#fbf8f5,#171112);--card:light-dark(#ffffff,#221a1c);
+ --ink:light-dark(#2b2326,#f3eaec);--mute:light-dark(#7d6f73,#b9a8ad);
+ --line:light-dark(#ebe4e0,#372b2e);--soft:light-dark(#f4ebec,#2e2125);
+ --accent:light-dark(#7a1f33,#e9a1b1);--btn:light-dark(#7a1f33,#8f2a41)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3{line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Lora,Georgia,serif;font-weight:500;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,6.5vw,38px)}
+h2{font-size:22px}
+p{margin:0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--dot);outline-offset:2px}
-.wrap{max-width:880px;margin:0 auto;padding:0 18px}
-header.top{background:var(--wine);color:#fff}
-header.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
-.brand{display:flex;align-items:center;color:#fff;text-decoration:none;font-weight:900;font-size:26px;letter-spacing:-.02em}
-.brand svg{width:38px;height:38px;flex:none}
-.brand b{color:var(--dot)}
-header.top nav{margin-left:auto;display:flex;gap:6px}
-header.top nav a{color:#fff;text-decoration:none;font-weight:700;padding:10px 12px;border-radius:12px;font-size:15px}
-header.top nav a[aria-current]{background:rgba(255,255,255,.16)}
-.hero{background:var(--wine);color:#fff;padding:18px 0 34px}
-.hero h1{font-size:clamp(32px,7vw,48px);font-weight:900;letter-spacing:-.02em}
-.hero p{max-width:60ch;color:#f3dbe1;margin:10px 0 0;font-size:18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:var(--wine);color:#fff;font-weight:800;text-decoration:none}
-.btn.light{background:#fff;color:var(--wine)}
-.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--line)}
-.btn.small{min-height:40px;padding:6px 12px;font-size:15px;border-radius:11px}
-.btn.big{min-height:64px;font-size:21px;padding:14px 26px;border-radius:18px;width:100%}
-.btn:disabled{opacity:.45}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:-22px}
-.card h2{font-size:21px;font-weight:900}
-.card p{margin:6px 0 12px;color:var(--mute)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-input[type=text],select{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:17px;width:100%}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.page{max-width:620px;margin:0 auto;padding:0 22px 70px}
+.top{padding:22px 0 8px}
+.brand{font-weight:800;font-size:24px;letter-spacing:-.02em;color:var(--accent);text-decoration:none}
+.brand i{font-style:normal;color:#e0a37a}
+.back{display:inline-block;margin:6px 0 18px;padding:8px 0;color:var(--mute);text-decoration:none;font-weight:600}
+.lead{color:var(--mute);margin-top:10px}
+.sp{height:30px}.sp2{height:18px}
+.tiles{display:grid;gap:14px;margin-top:30px}
+.tile{display:flex;align-items:center;gap:18px;width:100%;text-align:left;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 22px}
+.tile .ic{width:54px;height:54px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.tile .ic svg{width:26px;height:26px}
+.tile b{display:block;font-size:21px;font-weight:700;line-height:1.25}
+.tile span{display:block;color:var(--mute);font-size:16px;line-height:1.4;margin-top:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 24px;border-radius:16px;border:0;background:var(--btn);color:#fff;font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line)}
+.btn.small{min-height:44px;padding:8px 16px;font-size:16px;border-radius:12px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.4}
+.link{background:none;border:0;padding:8px 0;color:var(--mute);font-weight:600;text-decoration:underline}
+label.k{display:block;color:var(--mute);font-size:15px;font-weight:600;margin:22px 0 6px}
+input[type=text]{width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card);font-size:18px}
 input[type=text]:focus{border-color:var(--accent);outline:none}
-.linkbox{display:flex;gap:8px}
-.linkbox input{flex:1;font-size:15px}
-section.chapters{margin:26px 0 60px}
-.sechead{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.sechead h2{font-size:28px;font-weight:900}
-.chap{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:14px;overflow:hidden}
-.chap>header{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--soft)}
-.chap .num{width:42px;height:42px;border-radius:12px;background:var(--wine);color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
-.chap h3{font-size:21px;font-weight:900}
-.chap .meta{font-size:14px;color:var(--mute)}
-.chap .tools{margin-left:auto;display:flex;gap:4px}
-.ico{width:40px;height:40px;border-radius:10px;border:0;background:transparent;display:grid;place-items:center;color:var(--mute)}
-.ico:hover{background:var(--line)}
-.ico svg{width:20px;height:20px}
-.story{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
-.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--wine);color:#fff;display:grid;place-items:center}
-.play svg{width:20px;height:20px}
-.story .t{font-weight:800;line-height:1.25}
-.story .s{font-size:14px;color:var(--mute)}
-.story .bar{grid-column:2/4;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:none}
-.story.on .bar{display:block}
-.story .bar i{display:block;height:100%;width:0;background:var(--accent)}
-.empty{padding:16px;color:var(--mute)}
-.edit{display:grid;gap:8px;grid-column:1/4;padding-top:6px}
-.steps{display:grid;gap:10px;counter-reset:s;margin:8px 0 0;padding:0;list-style:none}
-.steps li{counter-increment:s;display:flex;gap:12px;align-items:start}
-.steps li::before{content:counter(s);width:32px;height:32px;flex:none;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:900;display:grid;place-items:center}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:9;max-width:calc(100% - 24px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
-.note{font-size:14px;color:var(--mute);margin-top:8px}
-/* Aufnehmen */
-.rec{max-width:560px;margin:0 auto;padding:0 18px 60px}
-.hello{background:var(--wine);color:#fff;padding:22px 0 30px}
-.hello h1{font-size:clamp(32px,8vw,44px);font-weight:900}
-.hello p{color:#f3dbe1;margin:8px 0 0;font-size:19px}
-.lbl{font-weight:900;font-size:20px;margin:26px 0 10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:52px;padding:10px 16px;border-radius:26px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:18px}
-.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
-.chip.add{border-style:dashed;color:var(--accent)}
-.q{background:var(--soft);border-radius:18px;padding:16px 18px;font-size:21px;font-weight:800;line-height:1.3}
-.q small{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:4px}
-.q button{margin-top:10px}
-.stage{display:grid;justify-items:center;gap:14px;margin-top:28px;text-align:center}
-.recbtn{width:168px;height:168px;border-radius:50%;border:0;background:var(--wine);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px var(--soft);font-weight:900;font-size:19px}
-.recbtn svg{width:56px;height:56px;margin-bottom:-18px}
-.recbtn.live{background:#c62828;animation:pulse 1.4s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(198,40,40,.45)}100%{box-shadow:0 0 0 28px rgba(198,40,40,0)}}
-@media (prefers-reduced-motion:reduce){.recbtn.live{animation:none}}
-.timer{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums}
-.hint{color:var(--mute);font-size:17px}
+select{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.list{margin-top:24px;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:14px;padding:16px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.row .n{width:34px;height:34px;flex:none;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:16px}
+.row .t{font-weight:700;line-height:1.3}
+.row .s{color:var(--mute);font-size:15px;line-height:1.4}
+.row .go{margin-left:auto;color:var(--mute);font-size:24px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:46px;padding:8px 16px;border-radius:23px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.q{background:var(--soft);border-radius:18px;padding:18px 20px;margin-top:22px}
+.q small{display:block;color:var(--mute);font-weight:600;font-size:14px}
+.q div{font-family:Lora,Georgia,serif;font-size:22px;line-height:1.35;margin:4px 0 6px}
+.stage{display:grid;justify-items:center;gap:12px;margin:34px 0 10px;text-align:center}
+.recbtn{width:150px;height:150px;border-radius:50%;border:0;background:var(--btn);color:#fff;display:grid;place-items:center;align-content:center;gap:6px;font-weight:700;font-size:18px;box-shadow:0 0 0 12px var(--soft)}
+.recbtn svg{width:48px;height:48px}
+.recbtn.live{background:#a32630}
+.timer{font-size:38px;font-weight:700;font-variant-numeric:tabular-nums}
+.hint{color:var(--mute);font-size:16px}
+.live-dot{color:#a32630;font-weight:700}
 audio{width:100%}
-.done{text-align:center;padding:30px 0}
-.heart{font-size:64px;line-height:1;color:var(--accent)}
-.mine{margin-top:36px}
-.mine .item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.mine .item div{flex:1}
-.mine .s{font-size:14px;color:var(--mute)}
-.filebtn{position:relative;overflow:hidden}
-.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.rec{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.rec .t{font-weight:700;line-height:1.3}
+.rec .s{color:var(--mute);font-size:15px}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--btn);color:#fff;display:grid;place-items:center;flex:none}
+.play svg{width:20px;height:20px}
+.mini{margin-left:auto;background:none;border:0;color:var(--mute);padding:10px;font-weight:600;font-size:15px}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px;display:none}
+.on .bar{display:block}.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.rec .grow{flex:1}
+.edit{display:grid;gap:8px;padding:6px 0 16px}
+.msg{background:var(--soft);border-radius:18px;padding:18px 20px;margin-top:24px;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:9;max-width:calc(100% - 24px)}
 .hidden{display:none!important}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.center{text-align:center}
+.hero{padding:34px 0 10px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
- <a class="brand" href="#" id="brand">stories<b>.</b></a>
- <nav id="nav"><a href="#" data-r="">Sammlung</a><a href="#selbst" data-r="selbst">Aufnehmen</a></nav>
-</div></header>
-<main id="app"><div class="wrap" style="padding:30px 18px">Stories wird geladen…</div></main>
+<div class="page">
+ <div class="top"><a class="brand" href="#">yourstory<i>.</i></a></div>
+ <main id="app"></main>
+</div>
 <div class="toast hidden" id="toast" role="status"></div>
 
 <script>
 {
 /* ---------- Inhalte ---------- */
+const COLL_IDEAS = ["Mein Leben","Meine Familie","Meine Firma","Meine Reise"];
 const SUGGEST = {
  "Meine Eltern":["Woher kamen deine Eltern?","Wie haben sich deine Eltern kennengelernt?","Was hast du von deiner Mutter gelernt?","Was hast du von deinem Vater gelernt?"],
  "Kindheit":["Wo bist du aufgewachsen?","Wie sah euer Zuhause aus?","Was hast du als Kind am liebsten gespielt?","Wer waren deine besten Freunde?"],
  "Schulzeit":["Wie war dein Schulweg?","Wer war deine Lieblingslehrerin oder dein Lieblingslehrer?","Welcher Streich ist dir in Erinnerung geblieben?"],
- "Jugend & Liebe":["Wie hast du deine große Liebe kennengelernt?","Was habt ihr am Wochenende gemacht?","Welche Musik hast du damals gehört?"],
+ "Jugend und Liebe":["Wie hast du deine große Liebe kennengelernt?","Was habt ihr am Wochenende gemacht?","Welche Musik hast du damals gehört?"],
  "Beruf":["Was war deine erste Arbeit?","Worauf bist du in deinem Berufsleben stolz?","Welche Kollegin oder welcher Kollege ist dir in Erinnerung?"],
  "Familie":["Wie war es, als dein erstes Kind kam?","Was war ein typischer Sonntag bei euch?","Welche Familientradition ist dir wichtig?"],
  "Reisen":["Welche Reise wirst du nie vergessen?","Wo warst du zum ersten Mal am Meer?"],
- "Träume & Wünsche":["Wovon hast du geträumt, als du jung warst?","Was möchtest du deinen Enkeln mitgeben?","Was würdest du heute anders machen?"]
+ "Träume und Wünsche":["Wovon hast du geträumt, als du jung warst?","Was möchtest du deinen Enkeln mitgeben?","Was würdest du heute anders machen?"]
 };
 const GENERIC = ["Erzähl, wie alles anfing.","Was war der schönste Moment?","Wer war damals dabei?","Was hast du dabei gefühlt?","Woran erinnerst du dich am deutlichsten?"];
-const INBOX = "Neu eingegangen";
 
-/* ---------- kleine Helfer ---------- */
+/* ---------- Helfer ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const pad = n => String(n).padStart(2, "0");
-const fmtDur = s => (s == null || !isFinite(s)) ? "" : `${Math.floor(s/60)}:${pad(Math.round(s%60))}`;
+const fmtDur = s => (s == null || !isFinite(s)) ? "" : `${Math.floor(s/60)}:${pad(Math.round(s%60) % 60)}`;
+const fmtMin = s => s < 60 ? "unter 1 Min." : Math.round(s/60) + " Min.";
 const fmtDate = t => new Date(t).toLocaleDateString("de-DE", {day:"numeric", month:"long", year:"numeric"});
 const clean = s => String(s || "").replace(/[\\/:*?"<>|]/g, "").replace(/\s+-\s+/g, " – ").replace(/\s+/g, " ").trim().slice(0, 60);
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const ls = {get(k, d){try{const v = localStorage.getItem("stories." + k); return v == null ? d : JSON.parse(v)}catch{return d}},
             set(k, v){try{localStorage.setItem("stories." + k, JSON.stringify(v))}catch{}}};
 const ICON = {
@@ -155,46 +134,54 @@ const ICON = {
  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
  mic:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a4 4 0 0 0 4-4V5a4 4 0 0 0-8 0v6a4 4 0 0 0 4 4zm7-4a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>',
  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
- edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
- up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg>',
- down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>'
+ ear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4-4"/></svg>'
 };
 let toastT;
-function toast(msg){const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hidden"), 3500)}
+const toast = msg => {const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hidden"), 3500)};
 
-/* ---------- Speicher (IndexedDB im Browser) ---------- */
+/* ---------- Speicher (IndexedDB, bleibt auf dem Gerät) ---------- */
 let dbp;
-function db(){
- return dbp ||= new Promise((res, rej) => {
-  const r = indexedDB.open("stories", 1);
-  r.onupgradeneeded = () => {const d = r.result;
-   d.createObjectStore("chapters", {keyPath:"id"});
-   d.createObjectStore("stories", {keyPath:"id"});
-   d.createObjectStore("outbox", {keyPath:"id"});};
-  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
- });
-}
-async function all(store){const d = await db(); return new Promise((res, rej) => {const q = d.transaction(store).objectStore(store).getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error)})}
-async function put(store, v){const d = await db(); return new Promise((res, rej) => {const t = d.transaction(store, "readwrite"); t.objectStore(store).put(v); t.oncomplete = () => res(v); t.onerror = () => rej(t.error)})}
-async function del(store, id){const d = await db(); return new Promise((res, rej) => {const t = d.transaction(store, "readwrite"); t.objectStore(store).delete(id); t.oncomplete = res; t.onerror = () => rej(t.error)})}
+const db = () => dbp ||= new Promise((res, rej) => {
+ const r = indexedDB.open("stories", 2);
+ r.onupgradeneeded = () => {const d = r.result;
+  for (const s of ["chapters", "stories", "outbox", "collections"]) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, {keyPath:"id"})};
+ r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+const all = async store => {const d = await db(); return new Promise((res, rej) => {const q = d.transaction(store).objectStore(store).getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error)})};
+const put = async (store, v) => {const d = await db(); return new Promise((res, rej) => {const t = d.transaction(store, "readwrite"); t.objectStore(store).put(v); t.oncomplete = () => res(v); t.onerror = () => rej(t.error)})};
+const del = async (store, id) => {const d = await db(); return new Promise((res, rej) => {const t = d.transaction(store, "readwrite"); t.objectStore(store).delete(id); t.oncomplete = res; t.onerror = () => rej(t.error)})};
+const byOrder = (a, b) => a.order - b.order;
 
-/* ---------- Dateinamen: Kapitel & Titel reisen im Namen mit ---------- */
-const extOf = type => /mp4|m4a|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : /mpeg|mp3/.test(type) ? "mp3" : /wav/.test(type) ? "wav" : "webm";
-function fileName(r){const d = new Date(r.created);
- return `Stories - ${clean(r.chapter) || "Ohne Kapitel"} - ${clean(r.title) || "Geschichte"} - ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}.${extOf(r.type)}`}
-function parseName(name){
- const m = /^Stories - (.+?) - (.+) - (\d{4})-(\d\d)-(\d\d) (\d\d)-(\d\d)/.exec(name);
- if (!m) return {chapter:null, title:name.replace(/\.[a-z0-9]+$/i, ""), created:null};
- return {chapter:m[1], title:m[2], created:new Date(+m[3], m[4]-1, +m[5], +m[6], +m[7]).getTime()};
+async function migrate(){ // Kapitel aus der ersten Version bekommen eine Sammlung
+ const orphans = (await all("chapters")).filter(c => !c.collectionId);
+ if (!orphans.length) return;
+ const c = await put("collections", {id:uid(), title:"Frühere Aufnahmen", kind:"received", order:Date.now(), created:Date.now()});
+ for (const ch of orphans) await put("chapters", {...ch, collectionId:c.id});
 }
-function probeDuration(blob){return new Promise(res => {const a = new Audio(); const u = URL.createObjectURL(blob);
+
+/* ---------- Dateinamen: Sammlung, Kapitel und Titel reisen im Namen mit ---------- */
+const extOf = type => /mp4|m4a|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : /mpeg|mp3/.test(type) ? "mp3" : /wav/.test(type) ? "wav" : "webm";
+function fileName(s, ch, co){const d = new Date(s.created);
+ return `yourstory - ${clean(co.title) || "Geschichten"} - ${clean(ch.title) || "Kapitel"} - ${clean(s.title) || "Aufnahme"} - ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}.${extOf(s.type)}`}
+function parseName(name){
+ const base = name.replace(/\.[a-z0-9]+$/i, "");
+ const p = base.split(" - ");
+ const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d)-(\d\d)/.exec(p[p.length - 1] || "");
+ if (!/^(Stories|yourstory)$/i.test(p[0]) || !m || p.length < 4) return {collection:null, chapter:null, title:base, created:null};
+ const created = new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5]).getTime();
+ const mid = p.slice(1, -1);
+ if (mid.length === 2) return {collection:null, chapter:mid[0], title:mid[1], created}; // alte Dateinamen
+ return {collection:mid[0], chapter:mid[1], title:mid.slice(2).join(" – "), created};
+}
+const probeDuration = blob => new Promise(res => {const a = new Audio(); const u = URL.createObjectURL(blob);
  const done = v => {URL.revokeObjectURL(u); res(isFinite(v) ? v : null)};
- a.preload = "metadata"; a.onloadedmetadata = () => done(a.duration); a.onerror = () => done(null); setTimeout(() => done(null), 4000); a.src = u;})}
+ a.preload = "metadata"; a.onloadedmetadata = () => done(a.duration); a.onerror = () => done(null); setTimeout(() => done(null), 4000); a.src = u});
 
 /* ---------- Aufnahme ---------- */
 const MIME = window.MediaRecorder ? ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported?.(t)) || "" : "";
 const canMic = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
-let rec = null; // {mr, stream, chunks, start, tick}
+let rec = null;
 async function startRec(onTick){
  const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
  const mr = new MediaRecorder(stream, MIME ? {mimeType:MIME} : undefined);
@@ -204,294 +191,320 @@ async function startRec(onTick){
  rec.tick = setInterval(() => onTick((Date.now() - rec.start) / 1000), 250);
  try{rec.lock = await navigator.wakeLock?.request("screen")}catch{}
 }
-function stopRec(){return new Promise(res => {
+const stopRec = () => new Promise(res => {
  const r = rec; rec = null; clearInterval(r.tick); r.lock?.release?.().catch(()=>{});
  r.mr.onstop = () => {r.stream.getTracks().forEach(t => t.stop());
   const type = (r.mr.mimeType || MIME || "audio/webm").split(";")[0];
   res({blob:new Blob(r.chunks, {type}), type, duration:(Date.now() - r.start) / 1000})};
  r.mr.stop();
-})}
+});
+
+/* ---------- Abspielen (gemeinsam für Erzählen und Hören) ---------- */
+const audio = new Audio();
+let playing = null;
+function wirePlayer(root, stories){
+ root.addEventListener("click", async e => {
+  const b = e.target.closest("[data-play]"); if (!b) return;
+  const id = b.dataset.play, st = stories.find(s => s.id === id), row = b.closest(".rec");
+  if (playing === id){audio.paused ? audio.play() : audio.pause(); return}
+  root.querySelectorAll(".rec.on").forEach(r => {r.classList.remove("on"); r.querySelector(".play").innerHTML = ICON.play});
+  playing = id; URL.revokeObjectURL(audio.src); audio.src = URL.createObjectURL(st.blob); row.classList.add("on");
+  audio.onplay = () => b.innerHTML = ICON.pause; audio.onpause = () => b.innerHTML = ICON.play;
+  audio.onended = () => {b.innerHTML = ICON.play; row.classList.remove("on"); playing = null};
+  audio.ontimeupdate = () => {const d = isFinite(audio.duration) ? audio.duration : st.duration; if (d) row.querySelector(".bar i").style.width = Math.min(100, audio.currentTime / d * 100) + "%"};
+  try{await audio.play()}catch{toast("Abspielen nicht möglich")}
+ });
+}
+const stopAudio = () => {audio.pause(); playing = null};
+
+/* ---------- Verschicken ---------- */
+async function sendFiles(files, download){
+ if (!download && navigator.canShare?.({files})){
+  try{await navigator.share({files, title:"yourstory"}); return "shared"}
+  catch(e){if (e.name === "AbortError") return "abort"}
+ }
+ for (const f of files){const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 400))}
+ return "saved";
+}
+async function sendStories(list, ch, co){
+ const files = list.map(s => new File([s.blob], fileName(s, ch, co), {type:s.type}));
+ const out = await sendFiles(files);
+ if (out === "abort") return out;
+ const now = Date.now(); for (const s of list){s.sent = now; await put("stories", s)}
+ return out;
+}
 
 /* ---------- Routing ---------- */
-const view = () => location.hash.slice(1);
-function route(){
+const parts = () => location.hash.slice(1).split("/").filter(Boolean);
+const isGuest = () => !!ls.get("guest", false);
+const sendTo = () => ls.get("sendTo", "");
+async function route(){
  if (rec) return;
- const v = view();
- const guest = v === "aufnehmen";
- $("#nav").classList.toggle("hidden", guest);
- $("#brand").href = guest ? "#aufnehmen" : "#";
- document.querySelectorAll("#nav a").forEach(a => a.toggleAttribute("aria-current", a.dataset.r === v));
- if (v === "aufnehmen") Recorder("send");
- else if (v === "selbst") Recorder("save");
- else Library();
- scrollTo(0, 0);
+ stopAudio();
+ const [a, b, c] = parts();
+ const app = $("#app"); app.onclick = null;
+ if (!a) return Home();
+ if (a === "einladung") return Invitation();
+ if (a === "einladen") return Invite();
+ if (a === "erzaehlen") return b ? (c ? Chapter(b, c) : Collection(b)) : Tell();
+ if (a === "hoeren") return b ? Listen(b) : ListenAll();
+ Home();
 }
-addEventListener("hashchange", route);
+addEventListener("hashchange", () => {route(); scrollTo(0, 0)});
+const back = (href, text = "Zurück") => `<a class="back" href="${href}">‹ ${text}</a>`;
 
 /* =====================================================
-   SAMMLUNG  (für dich: Kapitel, Geschichten, Import)
+   START
    ===================================================== */
-let playing = null;
-const audio = new Audio();
-async function Library(){
- const [chs, sts] = await Promise.all([all("chapters"), all("stories")]);
- chs.sort((a, b) => a.order - b.order);
- const name = ls.get("name", "");
- const params = new URLSearchParams(); if (name) params.set("an", name);
- const link = location.origin + location.pathname + (params.size ? "?" + params : "") + "#aufnehmen";
- const sandbox = !!window.claude || location.protocol === "file:";
- const wa = "https://wa.me/?text=" + encodeURIComponent(`Hallo! Hier kannst du ganz einfach Geschichten für mich aufnehmen: ${link}`);
- const total = sts.reduce((s, x) => s + (x.duration || 0), 0);
-
+function Home(){
+ const guest = isGuest();
  $("#app").innerHTML = `
- <div class="hero"><div class="wrap">
-  <h1>Eure Geschichten, Kapitel für Kapitel.</h1>
-  <p>${sts.length ? `${sts.length} ${sts.length === 1 ? "Geschichte" : "Geschichten"} in ${chs.length} ${chs.length === 1 ? "Kapitel" : "Kapiteln"}${total >= 60 ? `, zusammen ${Math.round(total/60)} Minuten` : ""}.` : "Schick einen Link, lass erzählen, sammle hier alles an einem Ort."}</p>
- </div></div>
- <div class="wrap">
-  <div class="grid2">
-   <div class="card">
-    <h2>Link zum Erzählen</h2>
-    <p>Diesen Link öffnet z.&nbsp;B. deine Mutter am Handy: Kapitel wählen, großen Knopf drücken, erzählen, senden.</p>
-    <label class="note" for="myname">Dein Name (erscheint beim Senden)</label>
-    <input type="text" id="myname" placeholder="z. B. Andreas" value="${esc(name)}" autocomplete="off">
-    <div class="linkbox" style="margin-top:8px"><input type="text" id="link" readonly value="${esc(link)}" aria-label="Link zum Erzählen"><button class="btn small" id="copy">Kopieren</button></div>
-    <div class="row" style="margin-top:8px"><a class="btn small ghost" href="${esc(wa)}" target="_blank" rel="noopener">Per WhatsApp schicken</a><a class="btn small ghost" href="#aufnehmen">So sieht es aus</a></div>
-    ${sandbox ? `<p class="note">Hinweis: In dieser Vorschau ist der Link nur zum Ausprobieren. Er funktioniert für andere, sobald die App online gestellt ist.</p>` : ""}
-   </div>
-   <div class="card">
-    <h2>Aufnahmen übernehmen</h2>
-    <p>Was dir geschickt wurde (WhatsApp, Mail …), erst speichern, dann hier auswählen. Kapitel und Titel werden automatisch erkannt.</p>
-    <label class="btn filebtn">Audio-Dateien auswählen<input type="file" id="imp" accept="audio/*,.m4a,.webm,.ogg,.mp3,.wav,.opus" multiple></label>
-    <p class="note">Alles bleibt in diesem Browser auf diesem Gerät gespeichert.</p>
-   </div>
-  </div>
+ <div class="hero"><h1>${guest ? "Schön, dass du da bist." : "Was möchtest du machen?"}</h1></div>
+ <div class="tiles">
+  <a class="tile" href="#erzaehlen"><div class="ic">${ICON.mic}</div><div><b>Geschichten erzählen</b><span>Sprich deine Erinnerungen ins Handy, Kapitel für Kapitel.</span></div></a>
+  ${guest ? "" : `
+  <a class="tile" href="#hoeren"><div class="ic">${ICON.ear}</div><div><b>Geschichten hören</b><span>Hör dir an, was erzählt wurde.</span></div></a>
+  <a class="tile" href="#einladen"><div class="ic">${ICON.send}</div><div><b>Zum Erzählen einladen</b><span>Schick einen Link an jemanden, der erzählen soll.</span></div></a>`}
+ </div>
+ ${guest ? `<div class="sp"></div><button class="link" id="more">Mehr Möglichkeiten anzeigen</button>` : ""}`;
+ $("#more")?.addEventListener("click", () => {ls.set("guest", false); Home()});
+}
 
-  <section class="chapters">
-   <div class="sechead"><h2>Kapitel</h2><button class="btn small ghost" id="addch">+ Neues Kapitel</button></div>
-   <div id="newch" class="card hidden" style="margin-bottom:14px"><div class="linkbox"><input type="text" id="newchname" placeholder="z. B. Kindheit in Berlin" autocomplete="off"><button class="btn small" id="newchok">Anlegen</button></div></div>
-   ${chs.length ? chs.map((c, i) => chapterHTML(c, i, sts.filter(s => s.chapterId === c.id).sort((a, b) => a.created - b.created), chs)).join("") :
-   `<div class="card"><h2>So geht's</h2><ol class="steps">
-     <li><span>Trag oben deinen Namen ein und schick den Link an die Person, die erzählen soll.</span></li>
-     <li><span>Sie wählt ein Kapitel, drückt den großen Knopf und erzählt. Mit „Senden“ teilt sie die Aufnahme, zum Beispiel per WhatsApp.</span></li>
-     <li><span>Du speicherst die Datei und übernimmst sie hier. Sie landet automatisch im richtigen Kapitel.</span></li>
-   </ol></div>`}
-  </section>
- </div>`;
-
- $("#myname").oninput = e => {ls.set("name", e.target.value.trim()); const p = new URLSearchParams(); if (e.target.value.trim()) p.set("an", e.target.value.trim());
-   $("#link").value = location.origin + location.pathname + (p.size ? "?" + p : "") + "#aufnehmen"};
- $("#myname").onchange = () => Library();
- $("#copy").onclick = async () => {const v = $("#link").value;
-   try{await navigator.clipboard.writeText(v); toast("Link kopiert")}catch{$("#link").select(); toast("Link markiert – jetzt kopieren")}};
- $("#addch").onclick = () => {$("#newch").classList.toggle("hidden"); $("#newchname").focus()};
- const mk = async () => {const n = clean($("#newchname").value); if (!n) return; await put("chapters", {id:uid(), title:n, order:Date.now(), created:Date.now()}); Library()};
- $("#newchok").onclick = mk; $("#newchname").onkeydown = e => e.key === "Enter" && mk();
- $("#imp").onchange = async e => {const n = await importFiles([...e.target.files]); toast(n === 1 ? "1 Geschichte übernommen" : `${n} Geschichten übernommen`); Library()};
-
- $("#app").onclick = async e => {
-  const b = e.target.closest("[data-a]"); if (!b) return;
-  const {a, id} = b.dataset;
-  const st = sts.find(s => s.id === id), ch = chs.find(c => c.id === id);
-  if (a === "play"){
-   const row = b.closest(".story");
-   if (playing === id){audio.paused ? audio.play() : audio.pause(); return}
-   document.querySelectorAll(".story.on").forEach(r => {r.classList.remove("on"); r.querySelector(".play").innerHTML = ICON.play});
-   playing = id; URL.revokeObjectURL(audio.src); audio.src = URL.createObjectURL(st.blob);
-   row.classList.add("on");
-   audio.onplay = () => b.innerHTML = ICON.pause; audio.onpause = () => b.innerHTML = ICON.play;
-   audio.onended = () => {b.innerHTML = ICON.play; row.classList.remove("on"); playing = null};
-   audio.ontimeupdate = () => {const d = isFinite(audio.duration) ? audio.duration : st.duration; if (d) row.querySelector(".bar i").style.width = Math.min(100, audio.currentTime / d * 100) + "%"};
-   try{await audio.play()}catch{toast("Abspielen nicht möglich")}
-  }
-  if (a === "edit"){b.closest(".story").querySelector(".edit").classList.toggle("hidden")}
-  if (a === "save"){const box = b.closest(".edit"); st.title = clean(box.querySelector("input").value) || st.title; st.chapterId = box.querySelector("select").value; await put("stories", st); Library()}
-  if (a === "delst"){if (b.dataset.sure){await del("stories", id); toast("Geschichte gelöscht"); Library()} else {b.dataset.sure = 1; b.textContent = "Wirklich löschen?"}}
-  if (a === "rench"){const t = b.closest("header").querySelector("h3");
-   t.innerHTML = `<input type="text" value="${esc(ch.title)}" aria-label="Kapitelname" style="min-height:40px">`; const inp = t.querySelector("input"); inp.focus(); inp.select();
-   const fin = async () => {ch.title = clean(inp.value) || ch.title; await put("chapters", ch); Library()};
-   inp.onkeydown = k => k.key === "Enter" && fin(); inp.onblur = fin}
-  if (a === "up" || a === "down"){const i = chs.indexOf(ch), j = a === "up" ? i - 1 : i + 1; if (j < 0 || j >= chs.length) return;
-   [chs[i].order, chs[j].order] = [chs[j].order, chs[i].order]; await put("chapters", chs[i]); await put("chapters", chs[j]); Library()}
-  if (a === "delch"){if (b.dataset.sure){await del("chapters", id); Library()} else {b.dataset.sure = 1; b.textContent = "Leeres Kapitel wirklich löschen?"}}
+/* =====================================================
+   EINLADUNG (Seite, die der Erzähler über den Link sieht)
+   ===================================================== */
+async function Invitation(){
+ const q = new URLSearchParams(location.search);
+ const an = (q.get("an") || "").trim().slice(0, 40), t = clean(q.get("t") || "");
+ ls.set("guest", true); if (an) ls.set("sendTo", an); if (t) ls.set("suggest", t);
+ $("#app").innerHTML = `
+ <div class="hero"><h1>${an ? esc(an) + " lädt dich ein." : "Du bist eingeladen."}</h1></div>
+ <p class="lead" style="font-size:20px;color:var(--ink)">Erzähl deine Geschichten, so wie du magst: ein Kapitel nach dem anderen, ganz in Ruhe.</p>
+ <p class="lead">Du sprichst sie einfach ins Handy. Sobald ein Kapitel fertig ist, schickst du es ${an ? esc(an) : "uns"} mit einem Fingertipp. Bis dahin bleibt alles bei dir auf dem Handy.</p>
+ <div class="sp"></div>
+ <button class="btn wide" id="go">Los geht’s</button>`;
+ $("#go").onclick = async () => {
+  if (t){const cs = (await all("collections")).filter(c => c.kind === "own");
+   let c = cs.find(x => x.title.toLowerCase() === t.toLowerCase());
+   if (!c) c = await put("collections", {id:uid(), title:t, kind:"own", order:Date.now(), created:Date.now()});
+   location.hash = "erzaehlen/" + c.id;
+  } else location.hash = "erzaehlen";
  };
 }
 
-function chapterHTML(c, i, list, chs){
- const dur = list.reduce((s, x) => s + (x.duration || 0), 0);
- return `<article class="chap">
-  <header><div class="num">${i + 1}</div><div><h3>${esc(c.title)}</h3><div class="meta">${list.length} ${list.length === 1 ? "Geschichte" : "Geschichten"}${dur ? " · " + fmtDur(dur) + " Min." : ""}</div></div>
-   <div class="tools"><button class="ico" data-a="up" data-id="${c.id}" aria-label="Kapitel nach oben">${ICON.up}</button><button class="ico" data-a="down" data-id="${c.id}" aria-label="Kapitel nach unten">${ICON.down}</button><button class="ico" data-a="rench" data-id="${c.id}" aria-label="Kapitel umbenennen">${ICON.edit}</button></div></header>
-  ${list.length ? list.map(s => `<div class="story">
-    <button class="play" data-a="play" data-id="${s.id}" aria-label="Abspielen: ${esc(s.title)}">${ICON.play}</button>
-    <div><div class="t">${esc(s.title)}</div><div class="s">${[s.by ? "von " + esc(s.by) : "", fmtDate(s.created), fmtDur(s.duration)].filter(Boolean).join(" · ")}</div></div>
-    <button class="ico" data-a="edit" data-id="${s.id}" aria-label="Bearbeiten">${ICON.edit}</button>
-    <div class="bar"><i></i></div>
-    <div class="edit hidden">
-     <input type="text" value="${esc(s.title)}" aria-label="Titel">
-     <select aria-label="Kapitel">${chs.map(o => `<option value="${o.id}" ${o.id === c.id ? "selected" : ""}>${esc(o.title)}</option>`).join("")}</select>
-     <div class="row"><button class="btn small" data-a="save" data-id="${s.id}">Speichern</button><button class="btn small ghost" data-a="delst" data-id="${s.id}">Löschen</button></div>
-    </div></div>`).join("") :
-   `<div class="empty">Noch keine Geschichten. <button class="btn small ghost" data-a="delch" data-id="${c.id}">Kapitel löschen</button></div>`}
- </article>`;
+/* =====================================================
+   EINLADEN (für dich: Link verschicken)
+   ===================================================== */
+function Invite(){
+ const name = ls.get("name", ""), title = ls.get("inviteTitle", "Mein Leben");
+ $("#app").innerHTML = `${back("#")}
+ <h1>Zum Erzählen einladen</h1>
+ <p class="lead">Die andere Person öffnet den Link, erzählt in Ruhe und schickt dir fertige Kapitel zurück.</p>
+ <label class="k" for="nm">Dein Name</label>
+ <input type="text" id="nm" value="${esc(name)}" placeholder="z. B. Andreas" autocomplete="off">
+ <label class="k" for="tt">Titel für die Geschichten (Vorschlag)</label>
+ <input type="text" id="tt" value="${esc(title)}" placeholder="z. B. Mein Leben" autocomplete="off">
+ <div class="chips">${COLL_IDEAS.map(x => `<button class="chip" data-i="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+ <div class="msg" id="msg"></div>
+ <div class="sp"></div>
+ <a class="btn wide" id="wa" target="_blank" rel="noopener">Per WhatsApp schicken</a>
+ <div class="sp2"></div>
+ <button class="btn ghost wide" id="cp">Link kopieren</button>`;
+ const upd = () => {
+  const n = $("#nm").value.trim(), t = clean($("#tt").value);
+  ls.set("name", n); ls.set("inviteTitle", t);
+  const p = new URLSearchParams(); if (n) p.set("an", n); if (t) p.set("t", t);
+  const link = location.origin + location.pathname + (p.size ? "?" + p : "") + "#einladung";
+  const text = `Hallo! Ich würde gern deine Geschichten hören. Magst du sie mir erzählen? Mit diesem Link geht es ganz einfach, du sprichst sie einfach ins Handy: ${link}`;
+  $("#msg").textContent = text; $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(text); $("#cp").dataset.link = link;
+ };
+ upd();
+ $("#nm").oninput = upd; $("#tt").oninput = upd;
+ document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {$("#tt").value = b.dataset.i; upd()});
+ $("#cp").onclick = async e => {try{await navigator.clipboard.writeText(e.target.dataset.link); toast("Link kopiert")}catch{toast("Kopieren nicht möglich, bitte WhatsApp nutzen")}};
 }
 
-async function chapterId(title){
- const chs = await all("chapters");
- const f = chs.find(c => c.title.toLowerCase() === title.toLowerCase()); if (f) return f.id;
- const c = {id:uid(), title, order:Date.now() + Math.random(), created:Date.now()}; await put("chapters", c); return c.id;
+/* =====================================================
+   ERZÄHLEN
+   ===================================================== */
+async function Tell(){
+ const [cos, chs, sts] = await Promise.all([all("collections"), all("chapters"), all("stories")]);
+ const own = cos.filter(c => c.kind === "own").sort(byOrder);
+ const suggest = ls.get("suggest", "");
+ const ideas = COLL_IDEAS.filter(x => !own.some(c => c.title === x));
+ $("#app").innerHTML = `${back("#")}
+ <h1>${own.length ? "Deine Geschichten" : "Wie soll deine Geschichte heißen?"}</h1>
+ ${own.length ? `<div class="list">${own.map(c => {
+   const cc = chs.filter(x => x.collectionId === c.id), ids = new Set(cc.map(x => x.id));
+   const n = sts.filter(s => ids.has(s.chapterId)).length;
+   return `<a class="row" href="#erzaehlen/${c.id}"><div><div class="t">${esc(c.title)}</div><div class="s">${plural(cc.length, "Kapitel", "Kapitel")} · ${plural(n, "Aufnahme", "Aufnahmen")}</div></div><span class="go">›</span></a>`}).join("")}</div>
+  <div class="sp"></div><h2>Neue Geschichte beginnen</h2>` : `<p class="lead">Zum Beispiel „Mein Leben“, „Meine Firma“ oder „Meine Reise“. Darunter legst du später Kapitel an.</p>`}
+ <label class="k" for="ct">Titel</label>
+ <input type="text" id="ct" value="${own.length ? "" : esc(suggest)}" placeholder="z. B. Mein Leben" autocomplete="off">
+ <div class="chips">${ideas.map(x => `<button class="chip" data-i="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+ <div class="sp"></div><button class="btn wide" id="ok">${own.length ? "Anlegen" : "Weiter"}</button>`;
+ document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {$("#ct").value = b.dataset.i; $("#ct").focus()});
+ const mk = async () => {const t = clean($("#ct").value); if (!t) {$("#ct").focus(); return}
+  const c = await put("collections", {id:uid(), title:t, kind:"own", order:Date.now(), created:Date.now()}); location.hash = "erzaehlen/" + c.id};
+ $("#ok").onclick = mk; $("#ct").onkeydown = e => e.key === "Enter" && mk();
 }
+
+async function Collection(id){
+ const [cos, chs0, sts] = await Promise.all([all("collections"), all("chapters"), all("stories")]);
+ const co = cos.find(c => c.id === id); if (!co) return Tell();
+ const chs = chs0.filter(c => c.collectionId === id).sort(byOrder);
+ const info = chs.map(c => {const l = sts.filter(s => s.chapterId === c.id); return {c, l, fresh:l.filter(s => !s.sent).length, dur:l.reduce((a, s) => a + (s.duration || 0), 0)}});
+ const unsent = info.reduce((a, x) => a + x.fresh, 0), to = sendTo();
+ const free = Object.keys(SUGGEST).filter(k => !chs.some(c => c.title === k));
+ $("#app").innerHTML = `${back("#erzaehlen")}
+ <h1>${esc(co.title)}</h1>
+ ${chs.length ? `<p class="lead">Wähl ein Kapitel und erzähl los.</p>
+  <div class="list">${info.map((x, i) => `<a class="row" href="#erzaehlen/${id}/${x.c.id}"><div class="n">${i + 1}</div><div><div class="t">${esc(x.c.title)}</div><div class="s">${x.l.length ? plural(x.l.length, "Aufnahme", "Aufnahmen") + " · " + fmtMin(x.dur) + (x.fresh ? "" : " · verschickt") : "Noch leer"}</div></div><span class="go">›</span></a>`).join("")}</div>`
+  : `<p class="lead">Lege jetzt dein erstes Kapitel an, zum Beispiel „Kindheit“.</p>`}
+ <div class="sp"></div>
+ <h2>${chs.length ? "Neues Kapitel" : "Kapitel anlegen"}</h2>
+ <div class="chips">${free.map(x => `<button class="chip" data-i="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+ <label class="k" for="kn">Oder eigener Name</label>
+ <input type="text" id="kn" placeholder="z. B. Unser Haus am See" autocomplete="off">
+ <div class="sp2"></div><button class="btn ghost wide" id="ok">Kapitel anlegen</button>
+ ${unsent ? `<div class="sp"></div><button class="btn wide" id="all">Alles Neue verschicken${to ? " an " + esc(to) : ""}</button>` : ""}
+ <div class="sp"></div><button class="link" id="ren">Titel ändern</button>`;
+ const mk = async t => {t = clean(t); if (!t) {$("#kn").focus(); return}
+  const c = await put("chapters", {id:uid(), collectionId:id, title:t, order:Date.now(), created:Date.now()}); location.hash = `erzaehlen/${id}/${c.id}`};
+ document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => mk(b.dataset.i));
+ $("#ok").onclick = () => mk($("#kn").value); $("#kn").onkeydown = e => e.key === "Enter" && mk($("#kn").value);
+ $("#all")?.addEventListener("click", async () => {
+  let any = false;
+  for (const x of info){const l = x.l.filter(s => !s.sent); if (!l.length) continue;
+   const o = await sendStories(l, x.c, co); if (o === "abort") break; any = true}
+  if (any){toast("Verschickt"); Collection(id)}
+ });
+ $("#ren").onclick = () => {const h = $("#app h1"); h.innerHTML = `<input type="text" value="${esc(co.title)}" aria-label="Titel">`; const i = h.querySelector("input"); i.focus(); i.select();
+  const fin = async () => {co.title = clean(i.value) || co.title; await put("collections", co); Collection(id)}; i.onkeydown = e => e.key === "Enter" && fin(); i.onblur = fin};
+}
+
+async function Chapter(cid, kid){
+ const [cos, chs, sts] = await Promise.all([all("collections"), all("chapters"), all("stories")]);
+ const co = cos.find(c => c.id === cid), ch = chs.find(c => c.id === kid);
+ if (!co || !ch) return Tell();
+ const list = sts.filter(s => s.chapterId === kid).sort((a, b) => a.created - b.created);
+ const to = sendTo(), fresh = list.filter(s => !s.sent);
+ const qs = SUGGEST[ch.title] || GENERIC; let qi = Math.floor(Math.random() * qs.length), result = null;
+
+ $("#app").innerHTML = `${back("#erzaehlen/" + cid, esc(co.title))}
+ <h1>${esc(ch.title)}</h1>
+ <div class="q"><small>Eine Anregung, wenn du magst</small><div id="qt"></div><button class="link" id="nq">Andere Frage</button></div>
+ <div class="stage" id="stage"></div>
+ ${list.length ? `<div class="sp"></div><h2>Deine Aufnahmen</h2><div id="recs">${list.map(s => `<div class="rec"><button class="play" data-play="${s.id}" aria-label="Abspielen: ${esc(s.title)}">${ICON.play}</button><div class="grow"><div class="t">${esc(s.title)}</div><div class="s">${fmtDate(s.created)}${s.duration ? " · " + fmtDur(s.duration) : ""}${s.sent ? " · verschickt" : ""}</div><div class="bar"><i></i></div></div><button class="mini" data-del="${s.id}">Löschen</button></div>`).join("")}</div>
+ <div class="sp"></div>
+ <button class="btn wide" id="send">${fresh.length ? `Kapitel verschicken${to ? " an " + esc(to) : ""}` : "Nochmal verschicken"}</button>
+ <p class="hint center" style="margin-top:10px">${fresh.length ? "Wenn du fertig bist. Du kannst jederzeit weiter aufnehmen." : "Alles ist schon verschickt."}</p>` : ""}`;
+
+ const setQ = () => $("#qt").textContent = qs[qi % qs.length];
+ setQ(); $("#nq").onclick = () => {qi++; setQ()};
+ const stage = $("#stage");
+ const fromFile = async e => {const f = e.target.files[0]; if (f) review({blob:f, type:f.type || "audio/mp4", duration:await probeDuration(f)})};
+ const idle = () => {
+  stage.innerHTML = canMic ? `<button class="recbtn" id="go" aria-label="Aufnahme starten">${ICON.mic}Aufnehmen</button><div class="hint">Drücken und einfach losreden.</div>` :
+   `<label class="recbtn filebtn" aria-label="Aufnehmen">${ICON.mic}Aufnehmen<input type="file" id="cap" accept="audio/*" capture></label><div class="hint">Öffnet die Aufnahme-App deines Handys.</div>`;
+  if (!canMic){$("#cap").onchange = fromFile; return}
+  $("#go").onclick = async () => {
+   try{
+    await startRec(t => {const el = $("#time"); if (el) el.textContent = fmtDur(t)});
+    stage.innerHTML = `<button class="recbtn live" id="halt" aria-label="Aufnahme beenden">${ICON.stop}Fertig</button><div class="timer" id="time">0:00</div><div class="hint"><span class="live-dot">●</span> Aufnahme läuft. Erzähl in Ruhe.</div>`;
+    $("#halt").onclick = async () => review(await stopRec());
+   }catch{
+    stage.innerHTML = `<p class="hint">Das Mikrofon konnte nicht gestartet werden. Bitte bei der Nachfrage „Erlauben“ tippen.</p><button class="btn" id="rt">Nochmal versuchen</button>
+     <label class="btn ghost filebtn">Stattdessen Aufnahme-App nutzen<input type="file" id="cap" accept="audio/*" capture></label>`;
+    $("#rt").onclick = idle; $("#cap").onchange = fromFile;
+   }
+  };
+ };
+ const review = r => {
+  result = {...r, id:uid(), chapterId:kid, title:qs[qi % qs.length].replace(/\?$/, ""), created:Date.now(), sent:null};
+  const url = URL.createObjectURL(r.blob);
+  stage.innerHTML = `<div class="hint">Deine Aufnahme${r.duration ? " (" + fmtDur(r.duration) + ")" : ""}</div><audio controls src="${url}"></audio>
+   <div style="justify-self:stretch;text-align:left"><label class="k" for="ttl" style="margin-top:6px">Titel</label><input type="text" id="ttl" value="${esc(result.title)}" autocomplete="off"></div>
+   <button class="btn wide" id="keep">Behalten</button><button class="link" id="again">Nochmal aufnehmen</button>`;
+  $("#again").onclick = idle;
+  $("#keep").onclick = async () => {result.title = clean($("#ttl").value) || result.title; await put("stories", result); toast("Gespeichert"); Chapter(cid, kid)};
+ };
+ idle();
+
+ const recs = $("#recs"); if (recs) wirePlayer(recs, list);
+ $("#app").onclick = async e => {
+  const d = e.target.closest("[data-del]");
+  if (d){if (d.dataset.sure){await del("stories", d.dataset.del); Chapter(cid, kid)} else {d.dataset.sure = 1; d.textContent = "Sicher?"}}
+ };
+ $("#send")?.addEventListener("click", async () => {
+  const l = fresh.length ? fresh : list; const o = await sendStories(l, ch, co);
+  if (o === "abort") return;
+  toast(o === "shared" ? "Danke, das Kapitel ist unterwegs" : "Dateien gespeichert. Bitte per WhatsApp oder Mail schicken."); Chapter(cid, kid);
+ });
+}
+
+/* =====================================================
+   HÖREN
+   ===================================================== */
 async function importFiles(files){
  let n = 0;
+ const cos = await all("collections"), chs = await all("chapters");
  for (const f of files){
   const p = parseName(f.name);
+  const ct = p.collection || "Neu eingegangen", kt = p.chapter || "Ohne Kapitel";
+  let co = cos.find(c => c.kind === "received" && c.title.toLowerCase() === ct.toLowerCase());
+  if (!co){co = await put("collections", {id:uid(), title:ct, kind:"received", order:Date.now() + n, created:Date.now()}); cos.push(co)}
+  let ch = chs.find(c => c.collectionId === co.id && c.title.toLowerCase() === kt.toLowerCase());
+  if (!ch){ch = await put("chapters", {id:uid(), collectionId:co.id, title:kt, order:Date.now() + n, created:Date.now()}); chs.push(ch)}
   const type = f.type || "audio/" + (f.name.split(".").pop() || "webm");
-  await put("stories", {id:uid(), chapterId:await chapterId(p.chapter || INBOX), title:p.title || "Geschichte", by:"", blob:new Blob([f], {type}), type,
-   duration:await probeDuration(f), created:p.created || f.lastModified || Date.now(), added:Date.now()});
+  await put("stories", {id:uid(), chapterId:ch.id, title:p.title || "Aufnahme", blob:new Blob([f], {type}), type, duration:await probeDuration(f), created:p.created || f.lastModified || Date.now(), added:Date.now(), sent:1});
   n++;
  }
  return n;
 }
 
-/* =====================================================
-   AUFNEHMEN  ("send": per Link, z. B. Mama / "save": direkt in die Sammlung)
-   ===================================================== */
-async function Recorder(mode){
- const send = mode === "send";
- const to = send ? (new URLSearchParams(location.search).get("an") || "") : "";
- let chapters, picked;
- if (send){chapters = ls.get("myChapters", Object.keys(SUGGEST)); picked = ls.get("lastChapter", null)}
- else {chapters = (await all("chapters")).sort((a, b) => a.order - b.order).map(c => c.title); if (!chapters.length) chapters = Object.keys(SUGGEST).slice(0, 4); picked = null}
- let qi = 0, result = null;
- const qs = () => SUGGEST[picked] || GENERIC;
-
- $("#app").innerHTML = `
- <div class="hello"><div class="rec" style="padding-bottom:0">
-  <h1>${send ? "Erzähl eine Geschichte" : "Selbst aufnehmen"}</h1>
-  <p>${send ? (to ? `${esc(to)} freut sich darauf, sie zu hören.` : "Wir freuen uns darauf, sie zu hören.") : "Die Aufnahme landet direkt in deiner Sammlung."}</p>
- </div></div>
- <div class="rec">
-  <div class="lbl">1. Wähl ein Kapitel</div>
-  <div class="chips" id="chips"></div>
-  <div id="newbox" class="hidden" style="margin-top:10px"><div class="linkbox"><input type="text" id="newname" placeholder="Name des Kapitels" autocomplete="off"><button class="btn small" id="newok">OK</button></div></div>
-
-  <div id="step2" class="hidden">
-   <div class="lbl">2. Eine Frage als Anregung</div>
-   <div class="q"><small>Zum Beispiel:</small><span id="qtext"></span><br><button class="btn small ghost" id="nextq">Andere Frage</button></div>
-
-   <div class="stage" id="stage"></div>
-  </div>
-
-  <div class="mine hidden" id="mine"></div>
- </div>`;
- $("#app").onclick = null; audio.pause();
-
- const drawChips = () => {
-  $("#chips").innerHTML = chapters.map(c => `<button class="chip" aria-pressed="${c === picked}" data-c="${esc(c)}">${esc(c)}</button>`).join("") + `<button class="chip add" id="addc">+ Eigenes Kapitel</button>`;
-  $("#step2").classList.toggle("hidden", !picked);
-  if (picked) $("#qtext").textContent = qs()[qi % qs().length];
- };
- drawChips();
- $("#chips").onclick = e => {
-  if (e.target.id === "addc"){$("#newbox").classList.remove("hidden"); $("#newname").focus(); return}
-  const c = e.target.closest("[data-c]"); if (!c || rec) return;
-  picked = c.dataset.c; qi = 0; if (send) ls.set("lastChapter", picked); drawChips();
-  $("#step2").scrollIntoView({behavior:"smooth", block:"start"});
- };
- const addC = () => {const n = clean($("#newname").value); if (!n) return;
-  if (!chapters.includes(n)) chapters.push(n); if (send) ls.set("myChapters", chapters);
-  picked = n; qi = 0; $("#newname").value = ""; $("#newbox").classList.add("hidden"); drawChips()};
- $("#newok").onclick = addC; $("#newname").onkeydown = e => e.key === "Enter" && addC();
- $("#nextq").onclick = () => {qi++; $("#qtext").textContent = qs()[qi % qs().length]};
-
- const stage = $("#stage");
- const idle = () => {
-  result = null;
-  stage.innerHTML = canMic ? `
-   <button class="recbtn" id="go" aria-label="Aufnahme starten">${ICON.mic}<span style="margin-top:22px">Aufnehmen</span></button>
-   <div class="hint">Drücken und einfach losreden.<br>Zum Beenden nochmal drücken.</div>` : `
-   <label class="recbtn filebtn" aria-label="Mit der Handy-App aufnehmen">${ICON.mic}<span style="margin-top:22px">Aufnehmen</span><input type="file" id="cap" accept="audio/*" capture></label>
-   <div class="hint">Öffnet die Aufnahme-App des Handys.</div>`;
-  if (canMic) $("#go").onclick = async () => {
-   try{
-    await startRec(t => {const el = $("#time"); if (el) el.textContent = fmtDur(t)});
-    stage.innerHTML = `<button class="recbtn live" id="halt" aria-label="Aufnahme beenden">${ICON.stop}<span style="margin-top:22px">Fertig</span></button>
-     <div class="timer" id="time">0:00</div><div class="hint">Ich höre zu … erzähl in Ruhe.</div>`;
-    $("#halt").onclick = async () => {review(await stopRec())};
-   }catch(err){
-    stage.innerHTML = `<p class="hint">Das Mikrofon konnte nicht gestartet werden. Bitte bei der Nachfrage „Erlauben“ tippen.</p>
-     <button class="btn" id="retry">Nochmal versuchen</button>
-     <label class="btn ghost filebtn">Stattdessen Handy-App nutzen<input type="file" id="cap" accept="audio/*" capture></label>`;
-    $("#retry").onclick = idle; $("#cap").onchange = fromFile;
-   }
-  };
-  else $("#cap").onchange = fromFile;
- };
- const fromFile = async e => {const f = e.target.files[0]; if (!f) return; review({blob:f, type:f.type || "audio/mp4", duration:await probeDuration(f)})};
-
- const review = r => {
-  result = {...r, id:uid(), chapter:picked, title:$("#qtext").textContent.replace(/\?$/, ""), created:Date.now(), by:""};
-  const url = URL.createObjectURL(r.blob);
-  stage.innerHTML = `<div class="hint">Deine Aufnahme${r.duration ? " (" + fmtDur(r.duration) + " Min.)" : ""}:</div>
-   <audio controls src="${url}"></audio>
-   <label class="note" for="ttl" style="justify-self:stretch;text-align:left">Titel (kann so bleiben)</label>
-   <input type="text" id="ttl" value="${esc(result.title)}" autocomplete="off">
-   <button class="btn big" id="ok">${send ? (to ? `An ${esc(to)} senden` : "Senden") : "In die Sammlung speichern"}</button>
-   <button class="btn ghost" id="again">Nochmal aufnehmen</button>`;
-  $("#again").onclick = idle;
-  $("#ok").onclick = async () => {
-   result.title = clean($("#ttl").value) || result.title;
-   if (send){
-    const outcome = await share(result);
-    if (outcome === "abort") return;
-    await put("outbox", {...result, sent:outcome === "shared" ? Date.now() : null}).catch(()=>{});
-    thanks(outcome);
-   } else {
-    await put("stories", {id:result.id, chapterId:await chapterId(picked), title:result.title, by:"", blob:result.blob, type:result.type, duration:result.duration, created:result.created, added:Date.now()});
-    toast("Gespeichert in „" + picked + "“"); location.hash = "";
-   }
-  };
-  // Sicherheitskopie auf dem Handy, falls das Senden schiefgeht
-  if (send) put("outbox", {...result, sent:null}).then(drawMine).catch(()=>{});
- };
-
- const thanks = outcome => {
-  stage.innerHTML = `<div class="done"><div class="heart" aria-hidden="true">♥</div>
-   <h2 style="font-size:28px;margin:8px 0">Danke!</h2>
-   <p class="hint">${outcome === "shared" ? "Deine Geschichte ist unterwegs." : "Die Aufnahme wurde auf dem Handy gespeichert. Bitte schick die Datei per WhatsApp oder E-Mail."}</p>
-   <button class="btn big" id="more">Noch eine Geschichte erzählen</button></div>`;
-  $("#more").onclick = () => {qi++; drawChips(); idle(); scrollTo({top:0, behavior:"smooth"})};
-  drawMine();
- };
-
- const drawMine = async () => {
-  if (!send) return;
-  let list = []; try{list = (await all("outbox")).sort((a, b) => b.created - a.created)}catch{}
-  const box = $("#mine"); if (!box) return;
-  box.classList.toggle("hidden", !list.length);
-  box.innerHTML = `<div class="lbl">Meine Aufnahmen</div>` + list.map(r => `<div class="item">
-   <div><b>${esc(r.title)}</b><div class="s">${esc(r.chapter)} · ${fmtDate(r.created)}${r.sent ? " · gesendet" : " · noch nicht gesendet"}</div></div>
-   <button class="btn small ${r.sent ? "ghost" : ""}" data-id="${r.id}">${r.sent ? "Nochmal senden" : "Senden"}</button></div>`).join("");
-  box.onclick = async e => {const b = e.target.closest("[data-id]"); if (!b) return; const r = list.find(x => x.id === b.dataset.id);
-   const o = await share(r); if (o === "shared"){r.sent = Date.now(); await put("outbox", r); drawMine()}};
- };
-
- idle(); drawMine();
+async function ListenAll(){
+ const [cos, chs, sts] = await Promise.all([all("collections"), all("chapters"), all("stories")]);
+ const list = cos.sort(byOrder);
+ $("#app").innerHTML = `${back("#")}
+ <h1>Geschichten hören</h1>
+ ${list.length ? `<div class="list">${list.map(c => {
+   const ids = new Set(chs.filter(x => x.collectionId === c.id).map(x => x.id)), l = sts.filter(s => ids.has(s.chapterId)), d = l.reduce((a, s) => a + (s.duration || 0), 0);
+   return `<a class="row" href="#hoeren/${c.id}"><div><div class="t">${esc(c.title)}</div><div class="s">${c.kind === "own" ? "Von dir · " : ""}${plural(l.length, "Aufnahme", "Aufnahmen")}${d ? " · " + fmtMin(d) : ""}</div></div><span class="go">›</span></a>`}).join("")}</div>`
+  : `<p class="lead">Noch nichts da. Wenn dir jemand Aufnahmen geschickt hat, speichere die Dateien aus WhatsApp oder Mail und wähl sie hier aus. Sie landen automatisch in der richtigen Geschichte und im richtigen Kapitel.</p>`}
+ <div class="sp"></div>
+ <label class="btn ${list.length ? "ghost" : ""} wide filebtn">Aufnahmen übernehmen<input type="file" id="imp" accept="audio/*,.m4a,.webm,.ogg,.mp3,.wav,.opus" multiple></label>
+ <p class="hint center" style="margin-top:10px">Die Aufnahmen bleiben nur auf diesem Gerät.</p>`;
+ $("#imp").onchange = async e => {const n = await importFiles([...e.target.files]); toast(plural(n, "Aufnahme", "Aufnahmen") + " übernommen"); ListenAll()};
 }
 
-async function share(r){
- const file = new File([r.blob], fileName(r), {type:r.type});
- if (navigator.canShare?.({files:[file]})){
-  try{await navigator.share({files:[file], title:"Stories: " + r.title}); return "shared"}
-  catch(e){if (e.name === "AbortError") return "abort"}
- }
- const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click(); a.remove();
- return "saved";
+async function Listen(id){
+ const [cos, chs0, sts] = await Promise.all([all("collections"), all("chapters"), all("stories")]);
+ const co = cos.find(c => c.id === id); if (!co) return ListenAll();
+ const chs = chs0.filter(c => c.collectionId === id).sort(byOrder);
+ const mine = sts.filter(s => chs.some(c => c.id === s.chapterId));
+ $("#app").innerHTML = `${back("#hoeren", "Alle Geschichten")}
+ <h1>${esc(co.title)}</h1>
+ ${chs.map((c, i) => {const l = mine.filter(s => s.chapterId === c.id).sort((a, b) => a.created - b.created);
+  return `<div class="sp"></div><h2>${i + 1}. ${esc(c.title)}</h2>${l.length ? l.map(s => `<div class="rec" data-id="${s.id}">
+   <button class="play" data-play="${s.id}" aria-label="Abspielen: ${esc(s.title)}">${ICON.play}</button>
+   <div class="grow"><div class="t">${esc(s.title)}</div><div class="s">${fmtDate(s.created)}${s.duration ? " · " + fmtDur(s.duration) : ""}</div><div class="bar"><i></i></div></div>
+   <button class="mini" data-edit="${s.id}">Ändern</button></div>
+   <div class="edit hidden" id="e-${s.id}"><input type="text" value="${esc(s.title)}" aria-label="Titel"><select aria-label="Kapitel">${chs.map(o => `<option value="${o.id}" ${o.id === c.id ? "selected" : ""}>${esc(o.title)}</option>`).join("")}</select>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-save="${s.id}">Speichern</button><button class="btn small ghost" data-dl="${s.id}">Herunterladen</button><button class="btn small ghost" data-del="${s.id}">Löschen</button></div></div>`).join("") : `<p class="hint">Noch leer.</p>`}`}).join("")}`;
+ wirePlayer($("#app"), mine);
+ $("#app").onclick = async e => {
+  const t = e.target.closest("[data-edit],[data-save],[data-del],[data-dl]"); if (!t) return;
+  if (t.dataset.dl){const s = mine.find(x => x.id === t.dataset.dl), ch = chs.find(x => x.id === s.chapterId); await sendFiles([new File([s.blob], fileName(s, ch, co), {type:s.type})], true); return}
+  if (t.dataset.edit) $("#e-" + t.dataset.edit).classList.toggle("hidden");
+  if (t.dataset.save){const s = mine.find(x => x.id === t.dataset.save), box = $("#e-" + s.id); s.title = clean(box.querySelector("input").value) || s.title; s.chapterId = box.querySelector("select").value; await put("stories", s); Listen(id)}
+  if (t.dataset.del){if (t.dataset.sure){await del("stories", t.dataset.del); Listen(id)} else {t.dataset.sure = 1; t.textContent = "Wirklich löschen?"}}
+ };
 }
 
 /* ---------- Start ---------- */
-if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
-db().then(route).catch(() => {$("#app").innerHTML = `<div class="wrap" style="padding:30px 18px">Dieser Browser erlaubt keine Speicherung. Bitte in Safari oder Chrome öffnen (nicht im privaten Modus).</div>`});
+if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+db().then(migrate).then(route).catch(() => {$("#app").innerHTML = `<p class="lead" style="margin-top:30px">Dieser Browser erlaubt keine Speicherung. Bitte in Safari oder Chrome öffnen, nicht im privaten Modus.</p>`});
 }
 </script>
 </body>
