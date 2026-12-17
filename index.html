@@ -163,16 +163,18 @@ async function migrate(){ // Kapitel aus der ersten Version bekommen eine Sammlu
 /* ---------- Dateinamen: Sammlung, Kapitel und Titel reisen im Namen mit ---------- */
 const extOf = type => /mp4|m4a|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : /mpeg|mp3/.test(type) ? "mp3" : /wav/.test(type) ? "wav" : "webm";
 function fileName(s, ch, co){const d = new Date(s.created);
- return `yourstory - ${clean(co.title) || "Geschichten"} - ${clean(ch.title) || "Kapitel"} - ${clean(s.title) || "Aufnahme"} - ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}.${extOf(s.type)}`}
+ return `yourstory - ${clean(co.title) || "Geschichten"} - ${clean(ch.title) || "Kapitel"} - ${clean(s.title) || "Aufnahme"} - ${clean(s.by) || "Unbekannt"} - ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}.${extOf(s.type)}`}
 function parseName(name){
  const base = name.replace(/\.[a-z0-9]+$/i, "");
  const p = base.split(" - ");
  const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d)-(\d\d)/.exec(p[p.length - 1] || "");
- if (!/^(Stories|yourstory)$/i.test(p[0]) || !m || p.length < 4) return {collection:null, chapter:null, title:base, created:null};
+ if (!/^(Stories|yourstory)$/i.test(p[0]) || !m || p.length < 4) return {collection:null, chapter:null, title:base, created:null, by:""};
  const created = new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5]).getTime();
  const mid = p.slice(1, -1);
- if (mid.length === 2) return {collection:null, chapter:mid[0], title:mid[1], created}; // alte Dateinamen
- return {collection:mid[0], chapter:mid[1], title:mid.slice(2).join(" – "), created};
+ if (mid.length === 2) return {collection:null, chapter:mid[0], title:mid[1], created, by:""}; // alte Dateinamen
+ if (mid.length === 3) return {collection:mid[0], chapter:mid[1], title:mid[2], created, by:""};
+ const by = mid[mid.length - 1] === "Unbekannt" ? "" : mid[mid.length - 1];
+ return {collection:mid[0], chapter:mid[1], title:mid.slice(2, -1).join(" – "), created, by};
 }
 const probeDuration = blob => new Promise(res => {const a = new Audio(); const u = URL.createObjectURL(blob);
  const done = v => {URL.revokeObjectURL(u); res(isFinite(v) ? v : null)};
@@ -284,11 +286,7 @@ async function Invitation(){
  <div class="sp"></div>
  <button class="btn wide" id="go">Los geht’s</button>`;
  $("#go").onclick = async () => {
-  if (t){const cs = (await all("collections")).filter(c => c.kind === "own");
-   let c = cs.find(x => x.title.toLowerCase() === t.toLowerCase());
-   if (!c) c = await put("collections", {id:uid(), title:t, kind:"own", order:Date.now(), created:Date.now()});
-   location.hash = "erzaehlen/" + c.id;
-  } else location.hash = "erzaehlen";
+  location.hash = "erzaehlen";
  };
 }
 
@@ -296,14 +294,14 @@ async function Invitation(){
    EINLADEN (für dich: Link verschicken)
    ===================================================== */
 function Invite(){
- const name = ls.get("name", ""), title = ls.get("inviteTitle", "Mein Leben");
+ const name = ls.get("name", ""), title = ls.get("inviteTitle", "");
  $("#app").innerHTML = `${back("#")}
  <h1>Zum Erzählen einladen</h1>
  <p class="lead">Die andere Person öffnet den Link, erzählt in Ruhe und schickt dir fertige Kapitel zurück.</p>
  <label class="k" for="nm">Dein Name</label>
  <input type="text" id="nm" value="${esc(name)}" placeholder="z. B. Andreas" autocomplete="off">
  <label class="k" for="tt">Titel für die Geschichten (Vorschlag)</label>
- <input type="text" id="tt" value="${esc(title)}" placeholder="z. B. Mein Leben" autocomplete="off">
+ <input type="text" id="tt" value="${esc(title)}" placeholder="z. B. Mein Leben (optional)" autocomplete="off">
  <div class="chips">${COLL_IDEAS.map(x => `<button class="chip" data-i="${esc(x)}">${esc(x)}</button>`).join("")}</div>
  <div class="msg" id="msg"></div>
  <div class="sp"></div>
@@ -327,11 +325,23 @@ function Invite(){
 /* =====================================================
    ERZÄHLEN
    ===================================================== */
+function AskName(prefill = ""){
+ $("#app").innerHTML = `${back(prefill ? "#erzaehlen" : "#")}
+ <h1>Wie heißt du?</h1>
+ <p class="lead">Bitte gib mir zumindest deinen Vornamen. Er steht später bei deinen Geschichten.</p>
+ <label class="k" for="nm">Vorname</label>
+ <input type="text" id="nm" value="${esc(prefill)}" placeholder="Dein Vorname" autocomplete="given-name" enterkeyhint="done">
+ <div class="sp"></div><button class="btn wide" id="ok">Weiter</button>`;
+ const go = () => {const n = clean($("#nm").value); if (!n){$("#nm").focus(); return} ls.set("name", n); Tell()};
+ $("#ok").onclick = go; $("#nm").onkeydown = e => {if (e.key === "Enter") go()}; if (!prefill) $("#nm").focus();
+}
+
 async function Tell(){
+ if (!ls.get("name", "")) return AskName();
  const [cos, chs, sts] = await Promise.all([all("collections"), all("chapters"), all("stories")]);
  const own = cos.filter(c => c.kind === "own").sort(byOrder);
  const suggest = ls.get("suggest", "");
- const ideas = COLL_IDEAS.filter(x => !own.some(c => c.title === x));
+ const ideas = [...new Set([suggest, ...COLL_IDEAS].filter(Boolean))].filter(x => !own.some(c => c.title.toLowerCase() === x.toLowerCase()));
  $("#app").innerHTML = `${back("#")}
  <h1>${own.length ? "Deine Geschichten" : "Wie soll deine Geschichte heißen?"}</h1>
  ${own.length ? `<div class="list">${own.map(c => {
@@ -340,13 +350,15 @@ async function Tell(){
    return `<a class="row" href="#erzaehlen/${c.id}"><div><div class="t">${esc(c.title)}</div><div class="s">${plural(cc.length, "Kapitel", "Kapitel")} · ${plural(n, "Aufnahme", "Aufnahmen")}</div></div><span class="go">›</span></a>`}).join("")}</div>
   <div class="sp"></div><h2>Neue Geschichte beginnen</h2>` : `<p class="lead">Zum Beispiel „Mein Leben“, „Meine Firma“ oder „Meine Reise“. Darunter legst du später Kapitel an.</p>`}
  <label class="k" for="ct">Titel</label>
- <input type="text" id="ct" value="${own.length ? "" : esc(suggest)}" placeholder="z. B. Mein Leben" autocomplete="off">
+ <input type="text" id="ct" placeholder="z. B. Mein Leben" autocomplete="off" enterkeyhint="done">
  <div class="chips">${ideas.map(x => `<button class="chip" data-i="${esc(x)}">${esc(x)}</button>`).join("")}</div>
- <div class="sp"></div><button class="btn wide" id="ok">${own.length ? "Anlegen" : "Weiter"}</button>`;
+ <div class="sp"></div><button class="btn wide" id="ok">${own.length ? "Anlegen" : "Weiter"}</button>
+ <div class="sp"></div><button class="link" id="nn">Name ändern (${esc(ls.get("name", ""))})</button>`;
+ $("#nn").onclick = () => AskName(ls.get("name", ""));
  document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {$("#ct").value = b.dataset.i; $("#ct").focus()});
  const mk = async () => {const t = clean($("#ct").value); if (!t) {$("#ct").focus(); return}
   const c = await put("collections", {id:uid(), title:t, kind:"own", order:Date.now(), created:Date.now()}); location.hash = "erzaehlen/" + c.id};
- $("#ok").onclick = mk; $("#ct").onkeydown = e => e.key === "Enter" && mk();
+ $("#ok").onclick = mk; $("#ct").onkeydown = e => {if (e.key === "Enter") mk()};
 }
 
 async function Collection(id){
@@ -372,7 +384,7 @@ async function Collection(id){
  const mk = async t => {t = clean(t); if (!t) {$("#kn").focus(); return}
   const c = await put("chapters", {id:uid(), collectionId:id, title:t, order:Date.now(), created:Date.now()}); location.hash = `erzaehlen/${id}/${c.id}`};
  document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => mk(b.dataset.i));
- $("#ok").onclick = () => mk($("#kn").value); $("#kn").onkeydown = e => e.key === "Enter" && mk($("#kn").value);
+ $("#ok").onclick = () => mk($("#kn").value); $("#kn").onkeydown = e => {if (e.key === "Enter") mk($("#kn").value)};
  $("#all")?.addEventListener("click", async () => {
   let any = false;
   for (const x of info){const l = x.l.filter(s => !s.sent); if (!l.length) continue;
@@ -380,7 +392,7 @@ async function Collection(id){
   if (any){toast("Verschickt"); Collection(id)}
  });
  $("#ren").onclick = () => {const h = $("#app h1"); h.innerHTML = `<input type="text" value="${esc(co.title)}" aria-label="Titel">`; const i = h.querySelector("input"); i.focus(); i.select();
-  const fin = async () => {co.title = clean(i.value) || co.title; await put("collections", co); Collection(id)}; i.onkeydown = e => e.key === "Enter" && fin(); i.onblur = fin};
+  const fin = async () => {co.title = clean(i.value) || co.title; await put("collections", co); Collection(id)}; i.onkeydown = e => {if (e.key === "Enter") fin()}; i.onblur = fin};
 }
 
 async function Chapter(cid, kid){
@@ -421,7 +433,7 @@ async function Chapter(cid, kid){
   };
  };
  const review = r => {
-  result = {...r, id:uid(), chapterId:kid, title:qs[qi % qs.length].replace(/\?$/, ""), created:Date.now(), sent:null};
+  result = {...r, id:uid(), chapterId:kid, title:qs[qi % qs.length].replace(/\?$/, ""), by:ls.get("name", ""), created:Date.now(), sent:null};
   const url = URL.createObjectURL(r.blob);
   stage.innerHTML = `<div class="hint">Deine Aufnahme${r.duration ? " (" + fmtDur(r.duration) + ")" : ""}</div><audio controls src="${url}"></audio>
    <div style="justify-self:stretch;text-align:left"><label class="k" for="ttl" style="margin-top:6px">Titel</label><input type="text" id="ttl" value="${esc(result.title)}" autocomplete="off"></div>
@@ -457,7 +469,7 @@ async function importFiles(files){
   let ch = chs.find(c => c.collectionId === co.id && c.title.toLowerCase() === kt.toLowerCase());
   if (!ch){ch = await put("chapters", {id:uid(), collectionId:co.id, title:kt, order:Date.now() + n, created:Date.now()}); chs.push(ch)}
   const type = f.type || "audio/" + (f.name.split(".").pop() || "webm");
-  await put("stories", {id:uid(), chapterId:ch.id, title:p.title || "Aufnahme", blob:new Blob([f], {type}), type, duration:await probeDuration(f), created:p.created || f.lastModified || Date.now(), added:Date.now(), sent:1});
+  await put("stories", {id:uid(), chapterId:ch.id, title:p.title || "Aufnahme", by:p.by || "", blob:new Blob([f], {type}), type, duration:await probeDuration(f), created:p.created || f.lastModified || Date.now(), added:Date.now(), sent:1});
   n++;
  }
  return n;
@@ -470,7 +482,7 @@ async function ListenAll(){
  <h1>Geschichten hören</h1>
  ${list.length ? `<div class="list">${list.map(c => {
    const ids = new Set(chs.filter(x => x.collectionId === c.id).map(x => x.id)), l = sts.filter(s => ids.has(s.chapterId)), d = l.reduce((a, s) => a + (s.duration || 0), 0);
-   return `<a class="row" href="#hoeren/${c.id}"><div><div class="t">${esc(c.title)}</div><div class="s">${c.kind === "own" ? "Von dir · " : ""}${plural(l.length, "Aufnahme", "Aufnahmen")}${d ? " · " + fmtMin(d) : ""}</div></div><span class="go">›</span></a>`}).join("")}</div>`
+   return `<a class="row" href="#hoeren/${c.id}"><div><div class="t">${esc(c.title)}</div><div class="s">${(() => {const n = [...new Set(l.map(s => s.by).filter(Boolean))]; return n.length ? "Von " + esc(n.join(", ")) + " · " : ""})()}${plural(l.length, "Aufnahme", "Aufnahmen")}${d ? " · " + fmtMin(d) : ""}</div></div><span class="go">›</span></a>`}).join("")}</div>`
   : `<p class="lead">Noch nichts da. Wenn dir jemand Aufnahmen geschickt hat, speichere die Dateien aus WhatsApp oder Mail und wähl sie hier aus. Sie landen automatisch in der richtigen Geschichte und im richtigen Kapitel.</p>`}
  <div class="sp"></div>
  <label class="btn ${list.length ? "ghost" : ""} wide filebtn">Aufnahmen übernehmen<input type="file" id="imp" accept="audio/*,.m4a,.webm,.ogg,.mp3,.wav,.opus" multiple></label>
@@ -483,17 +495,20 @@ async function Listen(id){
  const co = cos.find(c => c.id === id); if (!co) return ListenAll();
  const chs = chs0.filter(c => c.collectionId === id).sort(byOrder);
  const mine = sts.filter(s => chs.some(c => c.id === s.chapterId));
+ const admin = !isGuest(); // Verwalter: wer die App selbst eingerichtet hat, nicht über eine Einladung
  $("#app").innerHTML = `${back("#hoeren", "Alle Geschichten")}
  <h1>${esc(co.title)}</h1>
+ ${chs.length > 1 ? `<div class="chips" id="jump">${chs.map((c, i) => `<button class="chip" data-j="${c.id}">${i + 1}. ${esc(c.title)}</button>`).join("")}</div>` : ""}
  ${chs.map((c, i) => {const l = mine.filter(s => s.chapterId === c.id).sort((a, b) => a.created - b.created);
-  return `<div class="sp"></div><h2>${i + 1}. ${esc(c.title)}</h2>${l.length ? l.map(s => `<div class="rec" data-id="${s.id}">
+  return `<div class="sp"></div><h2 id="k-${c.id}">${i + 1}. ${esc(c.title)}</h2>${l.length ? l.map(s => `<div class="rec" data-id="${s.id}">
    <button class="play" data-play="${s.id}" aria-label="Abspielen: ${esc(s.title)}">${ICON.play}</button>
-   <div class="grow"><div class="t">${esc(s.title)}</div><div class="s">${fmtDate(s.created)}${s.duration ? " · " + fmtDur(s.duration) : ""}</div><div class="bar"><i></i></div></div>
-   <button class="mini" data-edit="${s.id}">Ändern</button></div>
-   <div class="edit hidden" id="e-${s.id}"><input type="text" value="${esc(s.title)}" aria-label="Titel"><select aria-label="Kapitel">${chs.map(o => `<option value="${o.id}" ${o.id === c.id ? "selected" : ""}>${esc(o.title)}</option>`).join("")}</select>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-save="${s.id}">Speichern</button><button class="btn small ghost" data-dl="${s.id}">Herunterladen</button><button class="btn small ghost" data-del="${s.id}">Löschen</button></div></div>`).join("") : `<p class="hint">Noch leer.</p>`}`}).join("")}`;
+   <div class="grow"><div class="t">${esc(s.title)}</div><div class="s">${s.by ? "<b>" + esc(s.by) + "</b> · " : ""}${fmtDate(s.created)}${s.duration ? " · " + fmtDur(s.duration) : ""}</div><div class="bar"><i></i></div></div>
+   <button class="mini" data-edit="${s.id}">Mehr</button></div>
+   <div class="edit hidden" id="e-${s.id}">${admin ? `<input type="text" value="${esc(s.title)}" aria-label="Titel"><select aria-label="Kapitel">${chs.map(o => `<option value="${o.id}" ${o.id === c.id ? "selected" : ""}>${esc(o.title)}</option>`).join("")}</select>` : ""}
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${admin ? `<button class="btn small" data-save="${s.id}">Speichern</button>` : ""}<button class="btn small ghost" data-dl="${s.id}">Herunterladen</button>${admin || co.kind === "own" ? `<button class="btn small ghost" data-del="${s.id}">Löschen</button>` : ""}</div></div>`).join("") : `<p class="hint">Noch leer.</p>`}`}).join("")}`;
  wirePlayer($("#app"), mine);
  $("#app").onclick = async e => {
+  const j = e.target.closest("[data-j]"); if (j){$("#k-" + j.dataset.j).scrollIntoView({behavior:"smooth", block:"start"}); return}
   const t = e.target.closest("[data-edit],[data-save],[data-del],[data-dl]"); if (!t) return;
   if (t.dataset.dl){const s = mine.find(x => x.id === t.dataset.dl), ch = chs.find(x => x.id === s.chapterId); await sendFiles([new File([s.blob], fileName(s, ch, co), {type:s.type})], true); return}
   if (t.dataset.edit) $("#e-" + t.dataset.edit).classList.toggle("hidden");
