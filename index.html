@@ -96,6 +96,8 @@ audio{width:100%}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .center{text-align:center}
 .hero{padding:30px 0 0;text-align:center}
+.who{display:block;width:fit-content;background:var(--soft);color:var(--accent);font-weight:700;font-size:15px;padding:4px 12px;border-radius:14px;margin:0 0 10px}
+.by{color:var(--accent);font-weight:700}
 </style>
 </head>
 <body>
@@ -257,6 +259,7 @@ async function route(){
  Home();
 }
 addEventListener("hashchange", () => {route(); scrollTo(0, 0)});
+const who = n => n ? `<div class="who">von ${esc(n)}</div>` : "";
 const back = (href, text = "Zurück") => `<a class="back" href="${href}">‹ ${text}</a>`;
 
 /* =====================================================
@@ -347,7 +350,7 @@ async function Tell(){
  const suggest = ls.get("suggest", "");
  const ideas = [...new Set([suggest, ...COLL_IDEAS].filter(Boolean))].filter(x => !own.some(c => c.title.toLowerCase() === x.toLowerCase()));
  $("#app").innerHTML = `${back("#")}
- <h1>${own.length ? "Deine Geschichten" : "Wie soll deine Geschichte heißen?"}</h1>
+ <h1>${own.length ? "Deine Geschichten, " + esc(ls.get("name", "")) : "Wie soll deine Geschichte heißen?"}</h1>
  ${own.length ? `<div class="list">${own.map(c => {
    const cc = chs.filter(x => x.collectionId === c.id), ids = new Set(cc.map(x => x.id));
    const n = sts.filter(s => ids.has(s.chapterId)).length;
@@ -373,6 +376,7 @@ async function Collection(id){
  const unsent = info.reduce((a, x) => a + x.fresh, 0), to = sendTo();
  const free = Object.keys(SUGGEST).filter(k => !chs.some(c => c.title === k));
  $("#app").innerHTML = `${back("#erzaehlen")}
+ ${who(ls.get("name", ""))}
  <h1>${esc(co.title)}</h1>
  ${chs.length ? `<p class="lead">Wähl ein Kapitel und erzähl los.</p>
   <div class="list">${info.map((x, i) => `<a class="row" href="#erzaehlen/${id}/${x.c.id}"><div class="n">${i + 1}</div><div><div class="t">${esc(x.c.title)}</div><div class="s">${x.l.length ? plural(x.l.length, "Aufnahme", "Aufnahmen") + " · " + fmtMin(x.dur) + (x.fresh ? "" : " · verschickt") : "Noch leer"}</div></div><span class="go">›</span></a>`).join("")}</div>`
@@ -408,10 +412,11 @@ async function Chapter(cid, kid){
  const qs = SUGGEST[ch.title] || GENERIC; let qi = Math.floor(Math.random() * qs.length), result = null;
 
  $("#app").innerHTML = `${back("#erzaehlen/" + cid, esc(co.title))}
+ ${who(ls.get("name", ""))}
  <h1>${esc(ch.title)}</h1>
  <div class="q"><small>Eine Anregung, wenn du magst</small><div id="qt"></div><button class="link" id="nq">Andere Frage</button></div>
  <div class="stage" id="stage"></div>
- ${list.length ? `<div class="sp"></div><h2>Deine Aufnahmen</h2><div id="recs">${list.map(s => `<div class="rec"><button class="play" data-play="${s.id}" aria-label="Abspielen: ${esc(s.title)}">${ICON.play}</button><div class="grow"><div class="t">${esc(s.title)}</div><div class="s">${fmtDate(s.created)}${s.duration ? " · " + fmtDur(s.duration) : ""}${s.sent ? " · verschickt" : ""}</div><div class="bar"><i></i></div></div><button class="mini" data-del="${s.id}">Löschen</button></div>`).join("")}</div>
+ ${list.length ? `<div class="sp"></div><h2>Deine Aufnahmen</h2><div id="recs">${list.map(s => `<div class="rec"><button class="play" data-play="${s.id}" aria-label="Abspielen: ${esc(s.title)}">${ICON.play}</button><div class="grow"><div class="t"><span class="by">von ${esc(s.by || ls.get("name", ""))}:</span> ${esc(s.title)}</div><div class="s">${fmtDate(s.created)}${s.duration ? " · " + fmtDur(s.duration) : ""}${s.sent ? " · verschickt" : ""}</div><div class="bar"><i></i></div></div><button class="mini" data-del="${s.id}">Löschen</button></div>`).join("")}</div>
  <div class="sp"></div>
  <button class="btn wide" id="send">${fresh.length ? `Kapitel verschicken${to ? " an " + esc(to) : ""}` : "Nochmal verschicken"}</button>
  <p class="hint center" style="margin-top:10px">${fresh.length ? "Wenn du fertig bist. Du kannst jederzeit weiter aufnehmen." : "Alles ist schon verschickt."}</p>` : ""}`;
@@ -501,12 +506,13 @@ async function Listen(id){
  const mine = sts.filter(s => chs.some(c => c.id === s.chapterId));
  const admin = !isGuest(); // Verwalter: wer die App selbst eingerichtet hat, nicht über eine Einladung
  $("#app").innerHTML = `${back("#hoeren", "Alle Geschichten")}
+ ${who([...new Set(mine.map(s => s.by).filter(Boolean))].join(", "))}
  <h1>${esc(co.title)}</h1>
  ${chs.length > 1 ? `<div class="chips" id="jump">${chs.map((c, i) => `<button class="chip" data-j="${c.id}">${i + 1}. ${esc(c.title)}</button>`).join("")}</div>` : ""}
  ${chs.map((c, i) => {const l = mine.filter(s => s.chapterId === c.id).sort((a, b) => a.created - b.created);
   return `<div class="sp"></div><h2 id="k-${c.id}">${i + 1}. ${esc(c.title)}</h2>${l.length ? l.map(s => `<div class="rec" data-id="${s.id}">
    <button class="play" data-play="${s.id}" aria-label="Abspielen: ${esc(s.title)}">${ICON.play}</button>
-   <div class="grow"><div class="t">${esc(s.title)}</div><div class="s">${s.by ? "<b>" + esc(s.by) + "</b> · " : ""}${fmtDate(s.created)}${s.duration ? " · " + fmtDur(s.duration) : ""}</div><div class="bar"><i></i></div></div>
+   <div class="grow"><div class="t">${s.by ? `<span class="by">von ${esc(s.by)}:</span> ` : ""}${esc(s.title)}</div><div class="s">${fmtDate(s.created)}${s.duration ? " · " + fmtDur(s.duration) : ""}</div><div class="bar"><i></i></div></div>
    <button class="mini" data-edit="${s.id}">Mehr</button></div>
    <div class="edit hidden" id="e-${s.id}">${admin ? `<input type="text" value="${esc(s.title)}" aria-label="Titel"><select aria-label="Kapitel">${chs.map(o => `<option value="${o.id}" ${o.id === c.id ? "selected" : ""}>${esc(o.title)}</option>`).join("")}</select>` : ""}
    <div style="display:flex;gap:8px;flex-wrap:wrap">${admin ? `<button class="btn small" data-save="${s.id}">Speichern</button>` : ""}<button class="btn small ghost" data-dl="${s.id}">Herunterladen</button>${admin || co.kind === "own" ? `<button class="btn small ghost" data-del="${s.id}">Löschen</button>` : ""}</div></div>`).join("") : `<p class="hint">Noch leer.</p>`}`}).join("")}`;
